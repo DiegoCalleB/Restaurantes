@@ -188,7 +188,11 @@ function App() {
   
   // Proveedores metrics recalculation based on active albaranes
   const activeProveedores = proveedores.map(p => {
-    const albsDelProv = activeAlbaranes.filter(a => a.proveedor === p.nombre);
+    // Emparejar por proveedor_id: por nombre se perdían albaranes
+    // (p. ej. Ultramarinos El Mundo salía con 6 de sus 7 albaranes).
+    const albsDelProv = activeAlbaranes.filter(a =>
+      a.proveedor_id ? a.proveedor_id === p.id : a.proveedor === p.nombre
+    );
     const totalGastado = albsDelProv.reduce((sum, a) => sum + (parseFloat(a.importe) || 0), 0);
     const countIncidencias = albsDelProv.filter(a => a.estado === 'incidencia').length;
     return {
@@ -207,6 +211,7 @@ function App() {
         restaurantes={restaurantes}
         platos={activePlatos}
         selectedRestauranteId={selectedRestauranteId}
+        loading={loading}
       />
     );
   }
@@ -439,7 +444,7 @@ function App() {
             {view === 'promocion' && <PromocionView restaurantes={restaurantes} selectedRestauranteId={selectedRestauranteId} />}
             {view === 'marketing_social' && <MarketingSocialView platos={activePlatos} restaurantes={restaurantes} selectedRestauranteId={selectedRestauranteId} />}
             {view === 'carta_qr' && <CartaQRView restaurantes={restaurantes} selectedRestauranteId={selectedRestauranteId} onVerCartaPublica={() => setView('carta_publica')} />}
-            {view === 'carta_publica' && <CartaPublicaView restaurantes={restaurantes} platos={activePlatos} selectedRestauranteId={selectedRestauranteId} onVolverAlPanel={() => setView('dashboard')} />}
+            {view === 'carta_publica' && <CartaPublicaView restaurantes={restaurantes} platos={activePlatos} selectedRestauranteId={selectedRestauranteId} loading={loading} onVolverAlPanel={() => setView('dashboard')} />}
           </>
         )}
       </main>

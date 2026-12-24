@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { supabase } from './supabaseClient';
-import { deducirCategoriaPlato } from './utils/categoriaService';
+import { deducirCategoriaPlato, normalizarCategoria } from './utils/categoriaService';
 import { obtenerImagenPlato, comprimirImagen } from './utils/imagenPlatoService';
 
 const DEFAULT_RESTAURANTES = [
@@ -222,6 +222,7 @@ export function useAppData() {
           id: a.id,
           restaurante_id: a.restaurante_id,
           numero: a.numero,
+          proveedor_id: a.proveedor_id || null,
           proveedor: a.proveedores?.nombre || 'Desconocido',
           tipo: a.tipo_albaran || 'Otros',
           fecha: a.fecha ? new Date(a.fecha).toLocaleDateString('es-ES') : 'Sin fecha',
@@ -284,7 +285,7 @@ export function useAppData() {
           const receta = escandallosData.filter(e => e.plato_id === plato.id);
           
           let costeTotal = 0;
-          let hasAlert = false;
+          let hasPriceRise = false;
           const alergenosSet = new Set();
 
           const ingredientesDetalle = receta.map(e => {
@@ -294,7 +295,7 @@ export function useAppData() {
             const costeLinea = precioKg * e.cantidad;
             costeTotal += costeLinea;
             
-            if (stats.isAlert) hasAlert = true;
+            if (stats.isAlert) hasPriceRise = true;
 
             // Colectar alérgenos (si están en BD o deducidos por nombre)
             let listAlerg = Array.isArray(ingBase.alergenos) ? ingBase.alergenos : (ingBase.alergenos ? JSON.parse(ingBase.alergenos) : []);
@@ -332,7 +333,7 @@ export function useAppData() {
             nombre: plato.nombre,
             restaurante_id: plato.restaurante_id,
             categoria: (plato.categoria && plato.categoria !== 'Otros' && plato.categoria !== 'Principal')
-              ? plato.categoria
+              ? normalizarCategoria(plato.categoria)
               : deducirCategoriaPlato(plato.nombre, ingredientesDetalle),
             orden: plato.orden || 999,
             precioVenta: precioVenta,
@@ -346,7 +347,10 @@ export function useAppData() {
             coste: costeTotal,
             margenEuros: margenEuros,
             margenPct: margenPct,
-            hasAlert: hasAlert || margenPct < 65.0,
+            // Alerta de MARGEN: solo food cost alto (margen < 65 % con coste real).
+            // La subida de precio de un ingrediente es una señal distinta (hasPriceRise).
+            hasAlert: costeTotal > 0 && margenPct < 65.0,
+            hasPriceRise: hasPriceRise,
             alergenos: Array.from(alergenosSet),
             ingredientes: ingredientesDetalle
           };

@@ -9,7 +9,6 @@ import {
 import * as XLSX from 'xlsx';
 import JSZip from 'jszip';
 import { saveAs } from 'file-saver';
-import { detectarAlertasMargen } from '../utils/marginAlerts';
 import { calcularCierreCaja } from '../utils/cierreCaja';
 
 export default function DashboardView({ 
@@ -36,9 +35,11 @@ export default function DashboardView({
   const totalGastoNum = albaranesData.reduce((s, a) => s + (parseFloat(a.importe) || 0), 0);
   const totalGastoStr = totalGastoNum.toLocaleString('es-ES', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   
-  // Incidencias en albaranes
+  // Incidencias en albaranes: el titular son los ALBARANES con incidencia
+  // (lo que etiqueta la lista) y las líneas marcadas van como detalle.
   const albaranesConIncidencia = albaranesData.filter(a => a.estado === 'incidencia');
-  const totalIncidencias = albaranesData.reduce((s, a) => s + (a.items ? a.items.filter(i => i.flag).length : 0), 0);
+  const totalIncidencias = albaranesConIncidencia.length;
+  const totalLineasIncidencia = albaranesData.reduce((s, a) => s + (a.items ? a.items.filter(i => i.flag).length : 0), 0);
   const incidenciasPrecio = albaranesData.reduce((s, a) => s + (a.items ? a.items.filter(i => i.flag && i.motivo?.toLowerCase().includes('precio')).length : 0), 0);
   const incidenciasCantidad = albaranesData.reduce((s, a) => s + (a.items ? a.items.filter(i => i.flag && !i.motivo?.toLowerCase().includes('precio')).length : 0), 0);
 
@@ -47,14 +48,12 @@ export default function DashboardView({
   const sumaMargenPct = platosConEscandallo.reduce((s, p) => s + (p.margenPct || 0), 0);
   const margenMedioPct = platosConEscandallo.length > 0 ? (sumaMargenPct / platosConEscandallo.length) : 0;
   
-  // Alertas dinámicas de Food Cost e Ingredientes
-  const alertasMargenDinamicas = useMemo(() => {
-    return detectarAlertasMargen(platosData, [], 65);
-  }, [platosData]);
-
+  // Alerta de margen: solo food cost alto. hasAlert ya viene calculado así
+  // desde useAppData (coste > 0 y margen < 65 %); la subida de precio de un
+  // ingrediente es otra señal (hasPriceRise) y no cuenta como alerta de margen.
   const platosEnRiesgo = useMemo(() => {
-    return platosData.filter(p => p.hasAlert || (p.coste > 0 && p.margenPct < 65) || alertasMargenDinamicas.some(a => a.platoId === p.id));
-  }, [platosData, alertasMargenDinamicas]);
+    return platosData.filter(p => p.hasAlert);
+  }, [platosData]);
 
   const platosEstrella = [...platosConEscandallo].sort((a, b) => b.margenPct - a.margenPct).slice(0, 3);
   const platosAjustar = [...platosConEscandallo].sort((a, b) => a.margenPct - b.margenPct).slice(0, 3);
@@ -273,21 +272,21 @@ export default function DashboardView({
 
         {cierreCalculado.ventasBrutas > 0 && (
           <div style={{
-            display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: 14,
+            display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))', gap: 14,
             paddingTop: 12, borderTop: '1px solid var(--border)'
           }}>
             <div style={{ background: 'var(--widget-box-bg)', borderRadius: 12, padding: 14, border: '1px solid var(--border)' }}>
-              <div style={{ fontSize: 11, fontWeight: 700, color: 'var(--widget-subtext)', textTransform: 'uppercase' }}>Ventas Brutas</div>
+              <div style={{ fontSize: 11, fontWeight: 700, color: 'var(--widget-subtext)', textTransform: 'uppercase', lineHeight: 1.35 }}>Ventas Brutas</div>
               <div className="tabular-nums" style={{ fontSize: 20, fontWeight: 900, color: 'var(--text)', marginTop: 2 }}>€{cierreCalculado.ventasBrutas.toLocaleString('es-ES', { minimumFractionDigits: 2 })}</div>
             </div>
 
             <div style={{ background: 'var(--widget-box-bg)', borderRadius: 12, padding: 14, border: '1px solid var(--border)' }}>
-              <div style={{ fontSize: 11, fontWeight: 700, color: 'var(--widget-subtext)', textTransform: 'uppercase' }}>Coste Materia Prima (<span className="tabular-nums">{cierreCalculado.foodCostPct}%</span>)</div>
+              <div style={{ fontSize: 11, fontWeight: 700, color: 'var(--widget-subtext)', textTransform: 'uppercase', lineHeight: 1.35 }}>Coste Materia Prima (<span className="tabular-nums">{cierreCalculado.foodCostPct}%</span>)</div>
               <div className="tabular-nums" style={{ fontSize: 20, fontWeight: 900, color: 'var(--danger)', marginTop: 2 }}>-€{cierreCalculado.costeMateriaPrima.toLocaleString('es-ES', { minimumFractionDigits: 2 })}</div>
             </div>
 
             <div style={{ background: 'var(--successSoft)', borderRadius: 12, padding: 14, border: '1px solid rgba(16, 185, 129, 0.3)' }}>
-              <div style={{ fontSize: 11, fontWeight: 700, color: 'var(--success)', textTransform: 'uppercase' }}>Margen Limpio del Día (<span className="tabular-nums">{cierreCalculado.margenPct}%</span>)</div>
+              <div style={{ fontSize: 11, fontWeight: 700, color: 'var(--success)', textTransform: 'uppercase', lineHeight: 1.35 }}>Margen Limpio del Día (<span className="tabular-nums">{cierreCalculado.margenPct}%</span>)</div>
               <div className="tabular-nums" style={{ fontSize: 22, fontWeight: 900, color: 'var(--success)', marginTop: 2 }}>+€{cierreCalculado.margenEuros.toLocaleString('es-ES', { minimumFractionDigits: 2 })}</div>
             </div>
           </div>
@@ -480,7 +479,7 @@ export default function DashboardView({
                     Salud de Compras y Facturas
                   </div>
                   <div style={{ fontSize: 20, fontWeight: 900, color: 'var(--text)', marginTop: 2 }}>
-                    {totalIncidencias > 0 ? <><span className="tabular-nums">{totalIncidencias}</span> Sobrecostes Detectados</> : 'Compras Limpias Sin Incidencias'}
+                    {totalIncidencias > 0 ? <><span className="tabular-nums">{totalIncidencias}</span> Albaranes con Incidencia</> : 'Compras Limpias Sin Incidencias'}
                   </div>
                 </div>
               </div>
@@ -488,14 +487,14 @@ export default function DashboardView({
 
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12, marginTop: 18, background: 'var(--semaforo-inner-bg)', borderRadius: 12, padding: 12, border: '1px solid var(--semaforo-inner-border)' }}>
               <div>
-                <div style={{ fontSize: 11, color: 'var(--textSoft)', fontWeight: 700 }}>GASTO MES ACUMULADO</div>
+                <div style={{ fontSize: 11, color: 'var(--textSoft)', fontWeight: 700 }}>GASTO ACUMULADO</div>
                 <div className="tabular-nums" style={{ fontSize: 22, fontWeight: 900, color: 'var(--text)' }}>€{totalGastoStr}</div>
                 <div style={{ fontSize: 11, color: 'var(--textSoft)' }}><span className="tabular-nums">{totalAlbaranes}</span> albaranes procesados</div>
               </div>
               <div>
-                <div style={{ fontSize: 11, color: 'var(--textSoft)', fontWeight: 700 }}>INCIDENCIAS DE PRECIO</div>
-                <div className="tabular-nums" style={{ fontSize: 22, fontWeight: 900, color: totalIncidencias > 0 ? 'var(--danger)' : 'var(--success)' }}>
-                  {totalIncidencias}
+                <div style={{ fontSize: 11, color: 'var(--textSoft)', fontWeight: 700 }}>LÍNEAS CON INCIDENCIA</div>
+                <div className="tabular-nums" style={{ fontSize: 22, fontWeight: 900, color: totalLineasIncidencia > 0 ? 'var(--danger)' : 'var(--success)' }}>
+                  {totalLineasIncidencia}
                 </div>
                 <div style={{ fontSize: 11, color: 'var(--textSoft)' }}><span className="tabular-nums">{incidenciasPrecio}</span> precio · <span className="tabular-nums">{incidenciasCantidad}</span> cantidad</div>
               </div>
@@ -575,7 +574,7 @@ export default function DashboardView({
                 <div className="tabular-nums" style={{ fontSize: 22, fontWeight: 900, color: platosEnRiesgo.length > 0 ? 'var(--warning)' : 'var(--success)' }}>
                   {platosEnRiesgo.length}
                 </div>
-                <div style={{ fontSize: 11, color: 'var(--textSoft)' }}>Margen &lt; 65% o alza de coste</div>
+                <div style={{ fontSize: 11, color: 'var(--textSoft)' }}>Margen &lt; 65% (food cost &gt; 35%)</div>
               </div>
             </div>
           </div>
