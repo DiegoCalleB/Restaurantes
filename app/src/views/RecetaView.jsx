@@ -155,7 +155,7 @@ export default function RecetaView({ selectedPlatoId, setView, setSelectedId, pl
           
           <div className="scroll-x">
           <div style={{ minWidth: 480 }}>
-          <div style={{ display: 'grid', gridTemplateColumns: '2fr 1fr 1fr 1fr', fontSize: 11, fontWeight: 700, color: 'var(--textSoft)', textTransform: 'uppercase', padding: '0 4px 8px' }}>
+          <div style={{ display: 'grid', gridTemplateColumns: '2fr 0.85fr 1.15fr 0.9fr', gap: 8, fontSize: 11, fontWeight: 700, color: 'var(--textSoft)', textTransform: 'uppercase', padding: '0 4px 8px' }}>
             <div>Ingrediente</div><div>Cantidad</div><div>Precio Ref.</div><div>Coste Real</div>
           </div>
 
@@ -163,8 +163,9 @@ export default function RecetaView({ selectedPlatoId, setView, setSelectedId, pl
             <div 
               key={i} 
               style={{ 
-                display: 'grid', 
-                gridTemplateColumns: '2fr 1fr 1fr 1fr', 
+                display: 'grid',
+                gridTemplateColumns: '2fr 0.85fr 1.15fr 0.9fr',
+                gap: 8,
                 padding: '11px 8px', 
                 fontSize: 13.5, 
                 alignItems: 'center', 
@@ -180,16 +181,16 @@ export default function RecetaView({ selectedPlatoId, setView, setSelectedId, pl
                 }
               }}
             >
-              <div style={{ fontWeight: 600, display: 'flex', alignItems: 'center', gap: 6, color: it.isAlert ? 'var(--danger)' : 'inherit' }}>
+              <div style={{ fontWeight: 600, display: 'flex', alignItems: 'center', gap: 6, minWidth: 0, overflowWrap: 'anywhere', color: it.isAlert ? 'var(--danger)' : 'inherit' }}>
                 {it.nombre}
                 {it.isAlert && <AlertTriangle size={12} strokeWidth={3} />}
               </div>
               <div>{it.cantidad} {it.unidad}</div>
-              <div style={{ color: it.isAlert ? 'var(--danger)' : 'var(--textSoft)', fontWeight: it.isAlert ? 700 : 500 }}>
+              <div style={{ color: it.isAlert ? 'var(--danger)' : 'var(--textSoft)', fontWeight: it.isAlert ? 700 : 500, minWidth: 0, whiteSpace: 'nowrap' }}>
                 €{it.precioReferencia.toFixed(2)}/{it.unidad}
-                {it.isAlert && <span style={{ fontSize: 11, marginLeft: 4 }}> (↑{it.percentChange.toFixed(1)}%)</span>}
+                {it.isAlert && <span style={{ display: 'block', fontSize: 11 }}>↑{it.percentChange.toFixed(1)}%</span>}
               </div>
-              <div style={{ fontWeight: 800, color: it.isAlert ? 'var(--danger)' : 'inherit' }}>€{it.coste.toFixed(2)}</div>
+              <div style={{ fontWeight: 800, whiteSpace: 'nowrap', color: it.isAlert ? 'var(--danger)' : 'inherit' }}>€{it.coste.toFixed(2)}</div>
             </div>
           ))}
           </div>

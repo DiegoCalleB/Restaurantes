@@ -1,5 +1,5 @@
 import React, { useState, useMemo } from 'react';
-import { Search, Sparkles, AlertTriangle, ShieldCheck, Flame, UtensilsCrossed, Wine, Coffee, ChefHat, Info, Filter, ArrowLeft } from 'lucide-react';
+import { Search, Sparkles, AlertTriangle, ShieldCheck, Flame, UtensilsCrossed, Wine, Coffee, ChefHat, Info, Filter, ArrowLeft, Loader2 } from 'lucide-react';
 import { evaluarDietaPlato } from '../utils/dietaService';
 
 const ALERGENO_MAP = {
@@ -32,7 +32,7 @@ function getAlergenoConfig(alName) {
   return { icon: '🍽️', label: alName, color: '#d1d5db', bg: 'rgba(255,255,255,0.08)', border: 'rgba(255,255,255,0.15)' };
 }
 
-export default function CartaPublicaView({ restaurantes = [], platos = [], selectedRestauranteId = null, onVolverAlPanel }) {
+export default function CartaPublicaView({ restaurantes = [], platos = [], selectedRestauranteId = null, onVolverAlPanel, loading = false }) {
   const [activeCategory, setActiveCategory] = useState('Todos');
   const [searchTerm, setSearchTerm] = useState('');
   const [filterAlergeno, setFilterAlergeno] = useState('Todos');
@@ -106,10 +106,12 @@ export default function CartaPublicaView({ restaurantes = [], platos = [], selec
           borderBottom: '1px solid rgba(255,255,255,0.1)',
           padding: '10px 16px',
           display: 'flex',
-          justify: 'space-between',
-          alignItems: 'center'
+          justifyContent: 'space-between',
+          alignItems: 'center',
+          gap: 12,
+          flexWrap: 'wrap'
         }}>
-          <button 
+          <button
             onClick={onVolverAlPanel}
             style={{
               display: 'flex',
@@ -127,7 +129,7 @@ export default function CartaPublicaView({ restaurantes = [], platos = [], selec
           >
             <ArrowLeft size={14} /> Volver al Gestor
           </button>
-          <div style={{ fontSize: 11, color: '#8b949e', fontWeight: 600 }}>
+          <div style={{ fontSize: 11, color: '#8b949e', fontWeight: 600, whiteSpace: 'nowrap' }}>
             VISTA PREVIA CARTA DIGITAL
           </div>
         </div>
@@ -300,7 +302,22 @@ export default function CartaPublicaView({ restaurantes = [], platos = [], selec
 
       {/* LISTADO DE PLATOS */}
       <main style={{ maxWidth: 640, margin: '0 auto', padding: '10px 16px' }}>
-        {platosFiltrados.length === 0 ? (
+        {loading && platosFiltrados.length === 0 ? (
+          <div style={{
+            textAlign: 'center',
+            padding: '40px 20px',
+            background: 'rgba(255,255,255,0.02)',
+            borderRadius: 16,
+            border: '1px solid rgba(255,255,255,0.05)',
+            marginTop: 20
+          }}>
+            <Loader2 size={36} style={{ color: '#8b949e', opacity: 0.6, marginBottom: 10, animation: 'spin 1s linear infinite' }} />
+            <div style={{ fontSize: 16, fontWeight: 700 }}>Cargando carta…</div>
+            <div style={{ fontSize: 13, color: '#8b949e', marginTop: 4 }}>
+              Un momento, estamos trayendo los platos.
+            </div>
+          </div>
+        ) : platosFiltrados.length === 0 ? (
           <div style={{
             textAlign: 'center',
             padding: '40px 20px',
@@ -333,7 +350,7 @@ export default function CartaPublicaView({ restaurantes = [], platos = [], selec
                     border: '1px solid rgba(255, 255, 255, 0.08)',
                     padding: '16px',
                     display: 'flex',
-                    justify: 'space-between',
+                    justifyContent: 'space-between',
                     gap: 16,
                     cursor: 'pointer',
                     transition: 'transform 0.15s ease, border-color 0.15s ease',
@@ -505,7 +522,7 @@ export default function CartaPublicaView({ restaurantes = [], platos = [], selec
           backdropFilter: 'blur(8px)',
           display: 'flex',
           alignItems: 'center',
-          justify: 'center',
+          justifyContent: 'center',
           padding: 20,
           zIndex: 1000
         }} onClick={() => setSelectedPlato(null)}>

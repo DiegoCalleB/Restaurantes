@@ -18,7 +18,9 @@ export default function PlatosView({ platos = [], setView, setSelectedPlatoId, e
   const [uploadingId, setUploadingId] = useState(null);
   const [viewMode, setViewMode] = useState('grid'); // 'grid' o 'table'
   const [platoAEditar, setPlatoAEditar] = useState(null);
-  const platosConAlerta = platos.filter(p => p.hasAlert);
+  // El banner es de SUBIDAS de precio de ingredientes (señal hasPriceRise),
+  // no de alerta de margen (hasAlert): son cosas distintas.
+  const platosConAlerta = platos.filter(p => p.hasPriceRise);
 
   const handleFileChange = async (platoId, e) => {
     const file = e.target.files && e.target.files[0];
@@ -233,17 +235,27 @@ export default function PlatosView({ platos = [], setView, setSelectedPlatoId, e
                                 style={{ width: '100%', height: '100%', objectFit: 'cover' }} 
                               />
 
-                              {/* ALERTA SOBRE LA FOTO */}
-                              {p.hasAlert && (
-                                <div style={{
-                                  position: 'absolute', top: 10, left: 10,
-                                  background: 'var(--danger)', color: '#fff',
-                                  fontSize: 10, fontWeight: 800, padding: '3px 8px', borderRadius: 8,
-                                  display: 'flex', alignItems: 'center', gap: 4
-                                }}>
-                                  ⚠️ Subida coste
-                                </div>
-                              )}
+                              {/* ALERTAS SOBRE LA FOTO: margen bajo y subida de coste son señales distintas */}
+                              <div style={{ position: 'absolute', top: 10, left: 10, display: 'flex', flexDirection: 'column', gap: 4, alignItems: 'flex-start' }}>
+                                {p.hasAlert && (
+                                  <div style={{
+                                    background: 'var(--danger)', color: '#fff',
+                                    fontSize: 10, fontWeight: 800, padding: '3px 8px', borderRadius: 8,
+                                    display: 'flex', alignItems: 'center', gap: 4
+                                  }}>
+                                    ⚠️ Margen bajo
+                                  </div>
+                                )}
+                                {p.hasPriceRise && (
+                                  <div style={{
+                                    background: '#d97706', color: '#fff',
+                                    fontSize: 10, fontWeight: 800, padding: '3px 8px', borderRadius: 8,
+                                    display: 'flex', alignItems: 'center', gap: 4
+                                  }}>
+                                    ⚠️ Subida coste
+                                  </div>
+                                )}
+                              </div>
 
                               {/* BOTÓN VISIBLE SUBIR FOTO */}
                               <label style={{
@@ -301,6 +313,9 @@ export default function PlatosView({ platos = [], setView, setSelectedPlatoId, e
                                            cursor: 'pointer'
                                          }}
                                        >
+                                         {p.categoria && !LISTA_CATEGORIAS.includes(p.categoria) && (
+                                           <option value={p.categoria}>{p.categoria}</option>
+                                         )}
                                          {LISTA_CATEGORIAS.map(c => (
                                            <option key={c} value={c}>{c}</option>
                                          ))}
@@ -456,6 +471,9 @@ export default function PlatosView({ platos = [], setView, setSelectedPlatoId, e
                                         cursor: 'pointer'
                                       }}
                                     >
+                                      {p.categoria && !LISTA_CATEGORIAS.includes(p.categoria) && (
+                                        <option value={p.categoria}>{p.categoria}</option>
+                                      )}
                                       {LISTA_CATEGORIAS.map(c => (
                                         <option key={c} value={c}>{c}</option>
                                       ))}

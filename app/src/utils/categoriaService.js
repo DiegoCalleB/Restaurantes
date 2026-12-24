@@ -13,6 +13,37 @@ export const CATEGORIAS_ESTANDAR = [
   { id: 'bebidas', nombre: 'Bebidas & Bodega', icono: '🍷' }
 ];
 
+/**
+ * Mapa de valores antiguos/cortos que pueden venir guardados en BD
+ * a la taxonomía canónica que usa la interfaz (desplegables incluidos).
+ * Sin esto, un plato con categoria «Postres» no casa con la opción
+ * «Postres Caseros» del <select> y el navegador muestra la primera opción.
+ */
+const CATEGORIAS_LEGACY = {
+  'entrantes': 'Entrantes & Raciones',
+  'primeros': 'Primeros & Sopas',
+  'pastas': 'Pastas & Arroces',
+  'pastas & arroces': 'Pastas & Arroces',
+  'carnes': 'Carnes & Parrilla',
+  'carnes & parrilla': 'Carnes & Parrilla',
+  'principales': 'Carnes & Parrilla',
+  'principal': 'Carnes & Parrilla',
+  'pescados': 'Pescados & Mariscos',
+  'pescados & mariscos': 'Pescados & Mariscos',
+  'postres': 'Postres Caseros',
+  'postres caseros': 'Postres Caseros',
+  'bebidas': 'Bebidas & Bodega',
+  'bebidas & bodega': 'Bebidas & Bodega',
+  'entrantes & raciones': 'Entrantes & Raciones',
+  'primeros & sopas': 'Primeros & Sopas'
+};
+
+export function normalizarCategoria(categoria) {
+  if (!categoria) return null;
+  const clave = String(categoria).trim().toLowerCase();
+  return CATEGORIAS_LEGACY[clave] || String(categoria).trim();
+}
+
 export function deducirCategoriaPlato(nombre, ingredientes = []) {
   if (!nombre) return 'Entrantes & Raciones';
   
