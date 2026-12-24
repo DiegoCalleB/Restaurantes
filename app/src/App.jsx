@@ -11,6 +11,16 @@ const InstagramIcon = ({ size = 16, style = {} }) => (
   </svg>
 );
 
+// Demo en dos versiones (ver DEMO-DOS-VERSIONES.md):
+// la vista básica es el NÚCLEO ENTERO de la app (panel, albaranes,
+// escandallos y rentabilidad completos, proveedores). El recorte es
+// solo de amplitud: los módulos extra viven en la vista completa.
+const VISTAS_BASICA = [
+  'dashboard',
+  'albaranes', 'subir', 'detalle', 'proveedores',
+  'platos', 'receta', 'nuevo_escandallo', 'simulador_menu'
+];
+
 // Vistas que vamos a implementar
 import DashboardView from './views/DashboardView';
 import AlbaranesView from './views/AlbaranesView';
@@ -58,6 +68,34 @@ function App() {
 
   const toggleTheme = () => {
     setTheme(prev => prev === 'dark' ? 'light' : 'dark');
+  };
+
+  // Vista de la demo: 'basica' (solo el núcleo) o 'completa' (todo).
+  // El parámetro ?vista=basica|completa manda sobre lo guardado; si no
+  // hay nada guardado se arranca en completa, como siempre.
+  const [vistaDemo, setVistaDemo] = useState(() => {
+    const param = new URLSearchParams(window.location.search).get('vista');
+    if (param === 'basica' || param === 'completa') return param;
+    return localStorage.getItem('vistaDemo') === 'basica' ? 'basica' : 'completa';
+  });
+
+  useEffect(() => {
+    localStorage.setItem('vistaDemo', vistaDemo);
+    if (vistaDemo === 'basica') {
+      // Si el módulo actual no está en el núcleo, volver al Panel
+      if (!VISTAS_BASICA.includes(view)) setView('dashboard');
+      setIsChatOpen(false);
+    }
+  }, [vistaDemo, view]);
+
+  // Navegación con guarda: en vista básica ningún acceso (menús,
+  // atajos del panel, ChefBot...) puede llevar a un módulo oculto.
+  const irA = (destino) => {
+    if (vistaDemo === 'basica' && !VISTAS_BASICA.includes(destino)) {
+      setView('dashboard');
+      return;
+    }
+    setView(destino);
   };
 
   const toggleSection = (sectionTitle) => {
@@ -147,8 +185,26 @@ function App() {
     }
   ];
 
+  // En vista básica el menú lateral solo muestra los hubs del núcleo,
+  // con sus vistas y pestañas filtradas (el hub de Marketing desaparece).
+  const hubsVisibles = vistaDemo === 'basica'
+    ? navHubs
+        .map(h => ({
+          ...h,
+          views: h.views.filter(v => VISTAS_BASICA.includes(v)),
+          subTabs: h.subTabs ? h.subTabs.filter(t => VISTAS_BASICA.includes(t.key)) : h.subTabs
+        }))
+        .filter(h => h.views.length > 0)
+    : navHubs;
+
   // Pestañas del menú inferior en móvil (el loop operativo diario)
-  const mobileTabs = [
+  const mobileTabs = vistaDemo === 'basica' ? [
+    { key: 'dashboard', label: 'Panel', icon: <LayoutDashboard size={21} /> },
+    { key: 'albaranes', label: 'Albaranes', icon: <FileText size={21} /> },
+    { key: 'platos', label: 'Escandallos', icon: <ChefHat size={21} /> },
+    { key: 'proveedores', label: 'Proveedores', icon: <Users size={21} /> },
+    { key: '__more__', label: 'Más', icon: <Menu size={21} /> },
+  ] : [
     { key: 'dashboard', label: 'Panel', icon: <LayoutDashboard size={21} /> },
     { key: 'albaranes', label: 'Albaranes', icon: <FileText size={21} /> },
     { key: '__chefbot__', label: 'ChefBot', icon: <Bot size={24} />, isCenter: true },
@@ -157,8 +213,8 @@ function App() {
   ];
 
   const activeHub = React.useMemo(() => {
-    return navHubs.find(h => h.views.includes(view)) || navHubs[0];
-  }, [view]);
+    return hubsVisibles.find(h => h.views.includes(view)) || hubsVisibles[0];
+  }, [view, vistaDemo]);
 
   const titles = {
     dashboard: ['Panel General', 'Resumen de compras y control de albaranes'],
@@ -263,13 +319,13 @@ function App() {
           }}>
             MÓDULOS PRINCIPALES
           </div>
-          {navHubs.map(hub => {
+          {hubsVisibles.map(hub => {
             const isHubActive = activeHub.id === hub.id;
             return (
               <div 
                 key={hub.id}
                 onClick={() => {
-                  setView(hub.defaultView);
+                  irA(hub.defaultView);
                   setIsMobileMenuOpen(false);
                 }}
                 style={{
@@ -293,6 +349,50 @@ function App() {
             );
           })}
         </nav>
+
+        {/* Interruptor de la demo: vista básica (núcleo) o completa */}
+        <div style={{ marginTop: 20 }}>
+          <div style={{
+            fontSize: 10, fontWeight: 800, color: 'var(--sidebarSoft)',
+            letterSpacing: '0.12em', textTransform: 'uppercase',
+            padding: '0 14px 6px', opacity: 0.85
+          }}>
+            Vista
+          </div>
+          <div style={{
+            display: 'flex', gap: 4, padding: 4, borderRadius: 12,
+            background: 'rgba(255,255,255,0.06)', border: '1px solid rgba(255,255,255,0.08)'
+          }}>
+            {[
+              { key: 'basica', label: 'Básica' },
+              { key: 'completa', label: 'Completa' }
+            ].map(op => {
+              const activa = vistaDemo === op.key;
+              return (
+                <button
+                  key={op.key}
+                  type="button"
+                  onClick={() => setVistaDemo(op.key)}
+                  style={{
+                    flex: 1, padding: '8px 0', borderRadius: 9, cursor: 'pointer',
+                    border: activa ? '1px solid rgba(214, 168, 72, 0.4)' : '1px solid transparent',
+                    background: activa ? 'linear-gradient(135deg, rgba(214, 168, 72, 0.25), rgba(181, 138, 48, 0.15))' : 'transparent',
+                    color: activa ? '#fff' : 'var(--sidebarSoft)',
+                    fontSize: 13, fontWeight: activa ? 800 : 500,
+                    transition: 'all 0.15s ease'
+                  }}
+                >
+                  {op.label}
+                </button>
+              );
+            })}
+          </div>
+          <div style={{ fontSize: 11, color: 'var(--sidebarSoft)', lineHeight: 1.5, padding: '7px 14px 0' }}>
+            {vistaDemo === 'basica'
+              ? 'Solo el núcleo: albaranes, escandallos y rentabilidad.'
+              : 'Todos los módulos, también marketing y agentes.'}
+          </div>
+        </div>
 
         <div style={{
           marginTop: 'auto', padding: 15, borderRadius: 14, 
@@ -387,7 +487,7 @@ function App() {
               return (
                 <button
                   key={tab.key}
-                  onClick={() => setView(tab.key)}
+                  onClick={() => irA(tab.key)}
                   style={{
                     display: 'flex',
                     alignItems: 'center',
@@ -428,34 +528,37 @@ function App() {
            </div>
         ) : (
           <>
-            {view === 'dashboard' && <DashboardView isAdmin={isAdmin} setView={setView} setSelectedId={setSelectedId} setSelectedPlatoId={setSelectedPlatoId} setAlbaranesFilter={setAlbaranesFilter} albaranesData={activeAlbaranes} allAlbaranes={albaranes} proveedoresData={activeProveedores} localesData={restaurantes} platosData={activePlatos} />}
+            {view === 'dashboard' && <DashboardView isAdmin={isAdmin} setView={irA} setSelectedId={setSelectedId} setSelectedPlatoId={setSelectedPlatoId} setAlbaranesFilter={setAlbaranesFilter} albaranesData={activeAlbaranes} allAlbaranes={albaranes} proveedoresData={activeProveedores} localesData={restaurantes} platosData={activePlatos} />}
             {view === 'pedidos' && <PedidosView ingredientesBase={ingredientesBase} proveedores={activeProveedores} actualizarStockIngrediente={actualizarStockIngrediente} />}
             {view === 'facturas_conciliacion' && <FacturasConciliacionView albaranes={activeAlbaranes} facturasProveedor={facturasProveedor} guardarFacturaProveedor={guardarFacturaProveedor} />}
             {view === 'alergenos' && <AlergenosView platos={activePlatos} ingredientesBase={ingredientesBase} actualizarStockIngrediente={actualizarStockIngrediente} />}
-            {view === 'albaranes' && <AlbaranesView isAdmin={isAdmin} setView={setView} setSelectedId={setSelectedId} albaranesFilter={albaranesFilter} setAlbaranesFilter={setAlbaranesFilter} albaranesData={activeAlbaranes} eliminarAlbaran={eliminarAlbaran} />}
-            {view === 'detalle' && <DetalleView selectedId={selectedId} setView={setView} albaranesData={albaranes} eliminarAlbaran={eliminarAlbaran} ingredientesBase={ingredientesBase} />}
+            {view === 'albaranes' && <AlbaranesView isAdmin={isAdmin} setView={irA} setSelectedId={setSelectedId} albaranesFilter={albaranesFilter} setAlbaranesFilter={setAlbaranesFilter} albaranesData={activeAlbaranes} eliminarAlbaran={eliminarAlbaran} />}
+            {view === 'detalle' && <DetalleView selectedId={selectedId} setView={irA} albaranesData={albaranes} eliminarAlbaran={eliminarAlbaran} ingredientesBase={ingredientesBase} />}
             {view === 'proveedores' && <ProveedoresView isAdmin={isAdmin} proveedoresData={activeProveedores} />}
-            {view === 'subir' && <SubirView setView={setView} setSelectedId={setSelectedId} onUploadComplete={refreshData} />}
-            {view === 'platos' && <PlatosView platos={activePlatos} setView={setView} setSelectedPlatoId={setSelectedPlatoId} eliminarPlato={eliminarPlato} actualizarPvpPlato={actualizarPvpPlato} actualizarImagenPlato={actualizarImagenPlato} actualizarCategoriaPlato={actualizarCategoriaPlato} ingredientesBase={ingredientesBase} actualizarEscandalloCompleto={actualizarEscandalloCompleto} />}
-            {view === 'receta' && <RecetaView selectedPlatoId={selectedPlatoId} setView={setView} setSelectedId={setSelectedId} platos={activePlatos} eliminarPlato={eliminarPlato} actualizarImagenPlato={actualizarImagenPlato} actualizarCategoriaPlato={actualizarCategoriaPlato} ingredientesBase={ingredientesBase} actualizarEscandalloCompleto={actualizarEscandalloCompleto} />}
-            {view === 'nuevo_escandallo' && <NuevoEscandalloView setView={setView} ingredientesBase={ingredientesBase} crearEscandallo={crearEscandallo} />}
-            {view === 'subir_carta' && <SubirCartaView setView={setView} selectedRestauranteId={selectedRestauranteId} onUploadComplete={refreshData} />}
+            {view === 'subir' && <SubirView setView={irA} setSelectedId={setSelectedId} onUploadComplete={refreshData} />}
+            {view === 'platos' && <PlatosView platos={activePlatos} setView={irA} setSelectedPlatoId={setSelectedPlatoId} eliminarPlato={eliminarPlato} actualizarPvpPlato={actualizarPvpPlato} actualizarImagenPlato={actualizarImagenPlato} actualizarCategoriaPlato={actualizarCategoriaPlato} ingredientesBase={ingredientesBase} actualizarEscandalloCompleto={actualizarEscandalloCompleto} />}
+            {view === 'receta' && <RecetaView selectedPlatoId={selectedPlatoId} setView={irA} setSelectedId={setSelectedId} platos={activePlatos} eliminarPlato={eliminarPlato} actualizarImagenPlato={actualizarImagenPlato} actualizarCategoriaPlato={actualizarCategoriaPlato} ingredientesBase={ingredientesBase} actualizarEscandalloCompleto={actualizarEscandalloCompleto} />}
+            {view === 'nuevo_escandallo' && <NuevoEscandalloView setView={irA} ingredientesBase={ingredientesBase} crearEscandallo={crearEscandallo} />}
+            {view === 'subir_carta' && <SubirCartaView setView={irA} selectedRestauranteId={selectedRestauranteId} onUploadComplete={refreshData} />}
             {view === 'simulador_menu' && <SimuladorMenuView platos={activePlatos} />}
             {view === 'promocion' && <PromocionView restaurantes={restaurantes} selectedRestauranteId={selectedRestauranteId} />}
             {view === 'marketing_social' && <MarketingSocialView platos={activePlatos} restaurantes={restaurantes} selectedRestauranteId={selectedRestauranteId} />}
-            {view === 'carta_qr' && <CartaQRView restaurantes={restaurantes} selectedRestauranteId={selectedRestauranteId} onVerCartaPublica={() => setView('carta_publica')} />}
-            {view === 'carta_publica' && <CartaPublicaView restaurantes={restaurantes} platos={activePlatos} selectedRestauranteId={selectedRestauranteId} loading={loading} onVolverAlPanel={() => setView('dashboard')} />}
+            {view === 'carta_qr' && <CartaQRView restaurantes={restaurantes} selectedRestauranteId={selectedRestauranteId} onVerCartaPublica={() => irA('carta_publica')} />}
+            {view === 'carta_publica' && <CartaPublicaView restaurantes={restaurantes} platos={activePlatos} selectedRestauranteId={selectedRestauranteId} loading={loading} onVolverAlPanel={() => irA('dashboard')} />}
           </>
         )}
       </main>
 
+      {/* ChefBot es un módulo de la vista completa: en la básica no se monta */}
+      {vistaDemo === 'completa' && (
+      <>
       {/* Persistent Widget para mantener la memoria del chatbot */}
       <ChefBotView 
         isOpen={isChatOpen} 
         onClose={() => setIsChatOpen(false)} 
         contextoDatos={{ albaranes: activeAlbaranes, proveedores: activeProveedores, platos: activePlatos }} 
         selectedRestauranteId={selectedRestauranteId} 
-        onNavigate={setView}
+        onNavigate={irA}
       />
 
       {/* Floating ChefBot Toggle Button (Solo visible en escritorio) */}
@@ -485,13 +588,20 @@ function App() {
       >
         {isChatOpen ? <X size={26} /> : <Bot size={26} />}
       </div>
+      </>
+      )}
 
       {/* Menú inferior de navegación en móvil (se oculta si el sidebar está abierto) */}
       <nav className={`mobile-bottom-nav ${isMobileMenuOpen ? 'mobile-bottom-nav-hidden' : ''}`}>
         {mobileTabs.map(tab => {
+          const grupoMovil = (view === 'detalle' || view === 'subir')
+            ? 'albaranes'
+            : (view === 'receta' || view === 'nuevo_escandallo' || view === 'simulador_menu')
+              ? 'platos'
+              : view;
           const isActive = tab.isCenter
             ? (tab.key === '__chefbot__' ? isChatOpen : isMobileMenuOpen)
-            : (view === 'detalle' ? tab.key === 'albaranes' : view === tab.key);
+            : grupoMovil === tab.key;
 
           return (
             <button
@@ -503,7 +613,7 @@ function App() {
                 } else if (tab.key === '__more__') {
                   setIsMobileMenuOpen(true);
                 } else {
-                  setView(tab.key);
+                  irA(tab.key);
                   setIsMobileMenuOpen(false);
                 }
               }}
