@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
-import { ChefHat, TrendingUp, TrendingDown, Eye, AlertTriangle, Info, Trash2, Camera, UploadCloud, Loader2, LayoutGrid, List, Plus, Edit, Clock } from 'lucide-react';
+import { ChefHat, TrendingUp, TrendingDown, Eye, AlertTriangle, Info, Trash2, Camera, UploadCloud, Loader2, LayoutGrid, List, Plus, Edit, Clock, ShieldCheck, ShieldAlert } from 'lucide-react';
 import EditarEscandalloModal from './EditarEscandalloModal';
 import { evaluarDietaPlato } from '../utils/dietaService';
+import { fiabilidadPlato, textoFiabilidad } from '../utils/fiabilidad';
 
 const LISTA_CATEGORIAS = [
   'Entrantes & Raciones',
@@ -384,6 +385,25 @@ export default function PlatosView({ platos = [], setView, setSelectedPlatoId, e
                                  </div>
                                </div>
 
+                               {/* FIABILIDAD DEL COSTE (Fase 2): si falta algún
+                                   precio, el coste y el margen son provisionales */}
+                               <div style={{ margin: '0 0 12px' }}>
+                                 {fiabilidadPlato(p).fiable ? (
+                                   <span style={{ fontSize: 11.5, fontWeight: 800, color: 'var(--success)', background: 'var(--successSoft)', padding: '4px 10px', borderRadius: 12, display: 'inline-flex', alignItems: 'center', gap: 5 }}>
+                                     <ShieldCheck size={13} /> Coste fiable
+                                   </span>
+                                 ) : (
+                                   <button
+                                     type="button"
+                                     onClick={() => setView('precios')}
+                                     style={{ fontSize: 11.5, fontWeight: 800, color: '#d97706', background: 'rgba(217, 119, 6, 0.12)', border: '1px solid rgba(217, 119, 6, 0.3)', padding: '4px 10px', borderRadius: 12, display: 'inline-flex', alignItems: 'center', gap: 5, cursor: 'pointer' }}
+                                     title={fiabilidadPlato(p).nombresFaltan.join(', ')}
+                                   >
+                                     <ShieldAlert size={13} /> {textoFiabilidad(p)}
+                                   </button>
+                                 )}
+                               </div>
+
                                {/* BOTONES DE ACCIÓN DE LA TARJETA */}
                                <div style={{ display: 'flex', gap: 6 }}>
                                  <button
@@ -495,6 +515,20 @@ export default function PlatosView({ platos = [], setView, setSelectedPlatoId, e
                                   <span style={{ color: margenColor, background: margenBg, padding: '4px 8px', borderRadius: 12, fontSize: 11.5, fontWeight: 800 }}>
                                     {p.margenPct.toFixed(1)}%
                                   </span>
+                                  <div style={{ marginTop: 6 }}>
+                                    {fiabilidadPlato(p).fiable ? (
+                                      <span style={{ fontSize: 11, fontWeight: 800, color: 'var(--success)' }}>✓ Coste fiable</span>
+                                    ) : (
+                                      <button
+                                        type="button"
+                                        onClick={() => setView('precios')}
+                                        style={{ fontSize: 11, fontWeight: 800, color: '#d97706', background: 'none', border: 'none', padding: 0, cursor: 'pointer', textAlign: 'left' }}
+                                        title={fiabilidadPlato(p).nombresFaltan.join(', ')}
+                                      >
+                                        ⚠ {textoFiabilidad(p)}
+                                      </button>
+                                    )}
+                                  </div>
                                 </td>
                                 <td style={{ padding: '14px 20px', textAlign: 'right' }}>
                                   <button onClick={() => { setSelectedPlatoId(p.id); setView('receta'); }} style={{ padding: '5px 10px', borderRadius: 8, background: 'var(--bg)', border: '1px solid var(--border)', fontWeight: 700, fontSize: 12, cursor: 'pointer' }}>

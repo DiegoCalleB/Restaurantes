@@ -18,7 +18,7 @@ const InstagramIcon = ({ size = 16, style = {} }) => (
 const VISTAS_BASICA = [
   'dashboard',
   'albaranes', 'subir', 'detalle', 'proveedores',
-  'platos', 'receta', 'nuevo_escandallo', 'simulador_menu'
+  'platos', 'receta', 'nuevo_escandallo', 'simulador_menu', 'precios'
 ];
 
 // Vistas que vamos a implementar
@@ -28,6 +28,7 @@ import SubirView from './views/SubirView';
 import ProveedoresView from './views/ProveedoresView';
 import DetalleView from './views/DetalleView';
 import PlatosView from './views/PlatosView';
+import PreciosView from './views/PreciosView';
 import RecetaView from './views/RecetaView';
 import ChefBotView from './views/ChefBotView';
 import NuevoEscandalloView from './views/NuevoEscandalloView';
@@ -162,9 +163,10 @@ function App() {
       label: 'Cocina & Cartas',
       icon: <ChefHat size={18} />,
       defaultView: 'platos',
-      views: ['platos', 'receta', 'nuevo_escandallo', 'subir_carta', 'simulador_menu', 'alergenos'],
+      views: ['platos', 'receta', 'nuevo_escandallo', 'subir_carta', 'simulador_menu', 'alergenos', 'precios'],
       subTabs: [
         { key: 'platos', label: 'Escandallos & Costes', icon: <ChefHat size={14} /> },
+        { key: 'precios', label: 'Precios por Confirmar', icon: <ChefHat size={14} /> },
         { key: 'simulador_menu', label: 'Simulador Menú', icon: <ChefHat size={14} /> },
         { key: 'subir_carta', label: 'Digitalizar Carta', icon: <UploadCloud size={14} /> },
         { key: 'alergenos', label: 'Carta Alérgenos UE', icon: <ChefHat size={14} /> }
@@ -226,6 +228,7 @@ function App() {
     proveedores: ['Proveedores', 'Comparativa de precio, incidencias y puntualidad'],
     subir: ['Subir albarán', 'Digitaliza un nuevo albarán en segundos'],
     platos: ['Escandallos y Rentabilidad', 'Análisis en tiempo real de tus platos'],
+    precios: ['Precios por Confirmar', 'Ingredientes sin precio real: confírmalos uno a uno y la carta será fiable'],
     simulador_menu: ['Simulador de Menú del Día', 'Calcula la rentabilidad real de los combos de menú'],
     receta: ['Detalle del Escandallo', 'Desglose de costes de materia prima'],
     promocion: ['Promoción y Medios', 'Contacta con prensa y TV sin agencias'],
@@ -538,6 +541,7 @@ function App() {
             {view === 'proveedores' && <ProveedoresView isAdmin={isAdmin} proveedoresData={activeProveedores} />}
             {view === 'subir' && <SubirView setView={irA} setSelectedId={setSelectedId} onUploadComplete={refreshData} />}
             {view === 'platos' && <PlatosView platos={activePlatos} setView={irA} setSelectedPlatoId={setSelectedPlatoId} eliminarPlato={eliminarPlato} actualizarPvpPlato={actualizarPvpPlato} actualizarImagenPlato={actualizarImagenPlato} actualizarCategoriaPlato={actualizarCategoriaPlato} ingredientesBase={ingredientesBase} actualizarEscandalloCompleto={actualizarEscandalloCompleto} />}
+            {view === 'precios' && <PreciosView platos={activePlatos} ingredientesBase={ingredientesBase} actualizarStockIngrediente={actualizarStockIngrediente} setView={irA} />}
             {view === 'receta' && <RecetaView selectedPlatoId={selectedPlatoId} setView={irA} setSelectedId={setSelectedId} platos={activePlatos} eliminarPlato={eliminarPlato} actualizarImagenPlato={actualizarImagenPlato} actualizarCategoriaPlato={actualizarCategoriaPlato} ingredientesBase={ingredientesBase} actualizarEscandalloCompleto={actualizarEscandalloCompleto} />}
             {view === 'nuevo_escandallo' && <NuevoEscandalloView setView={irA} ingredientesBase={ingredientesBase} crearEscandallo={crearEscandallo} />}
             {view === 'subir_carta' && <SubirCartaView setView={irA} selectedRestauranteId={selectedRestauranteId} onUploadComplete={refreshData} />}
@@ -597,7 +601,7 @@ function App() {
         {mobileTabs.map(tab => {
           const grupoMovil = (view === 'detalle' || view === 'subir')
             ? 'albaranes'
-            : (view === 'receta' || view === 'nuevo_escandallo' || view === 'simulador_menu')
+            : (view === 'receta' || view === 'nuevo_escandallo' || view === 'simulador_menu' || view === 'precios')
               ? 'platos'
               : view;
           const isActive = tab.isCenter

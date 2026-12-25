@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { ArrowLeft, Scale, Calculator, AlertTriangle, Trash2, Camera, Loader2, Image as ImageIcon, Edit, Clock } from 'lucide-react';
 import EditarEscandalloModal from './EditarEscandalloModal';
+import { fiabilidadPlato } from '../utils/fiabilidad';
 
 const LISTA_CATEGORIAS = [
   'Entrantes & Raciones',
@@ -144,6 +145,41 @@ export default function RecetaView({ selectedPlatoId, setView, setSelectedId, pl
         </div>
       )}
 
+      {/* FIABILIDAD DEL COSTE (Fase 2): si falta algún precio, el coste y
+          el margen de este plato son provisionales y se dice tal cual */}
+      {(() => {
+        const f = fiabilidadPlato(p);
+        if (f.fiable) {
+          return (
+            <div style={{ display: 'flex', alignItems: 'center', gap: 10, background: 'var(--successSoft)', border: '1px solid var(--success)', borderRadius: 14, padding: '13px 18px', marginBottom: 20, fontSize: 13.5, fontWeight: 700 }}>
+              ✓ Coste fiable: los {f.total} ingredientes de este plato tienen precio real.
+            </div>
+          );
+        }
+        return (
+          <div style={{ display: 'flex', alignItems: 'center', gap: 12, background: 'rgba(217, 119, 6, 0.1)', border: '1px solid rgba(217, 119, 6, 0.35)', borderRadius: 14, padding: '15px 18px', marginBottom: 20, flexWrap: 'wrap' }}>
+            <div style={{ width: 30, height: 30, borderRadius: 9, background: '#d97706', flex: 'none', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#fff' }}>
+              <AlertTriangle size={16} />
+            </div>
+            <div style={{ flex: '1 1 320px' }}>
+              <div style={{ fontSize: 13.5, fontWeight: 800, marginBottom: 2 }}>
+                Este coste todavía no es de fiar: te falta{f.faltan !== 1 ? 'n' : ''} {f.faltan} precio{f.faltan !== 1 ? 's' : ''}
+              </div>
+              <div style={{ fontSize: 12.5, opacity: 0.9 }}>
+                Sin precio: {f.nombresFaltan.join(', ')}. Mientras tanto cuentan como cero, así que el margen sale más bonito de lo que es.
+              </div>
+            </div>
+            <button
+              type="button"
+              onClick={() => setView('precios')}
+              style={{ background: 'linear-gradient(135deg, var(--accent), var(--accentDeep))', color: '#fff', border: 'none', padding: '11px 18px', borderRadius: 10, fontSize: 13.5, fontWeight: 800, cursor: 'pointer' }}
+            >
+              Confirmar esos precios
+            </button>
+          </div>
+        );
+      })()}
+
       <div className="split-2col" style={{ display: 'grid', gridTemplateColumns: '1.5fr 1fr', gap: 20, alignItems: 'start' }}>
         
         {/* Receta e Ingredientes */}
@@ -187,7 +223,11 @@ export default function RecetaView({ selectedPlatoId, setView, setSelectedId, pl
               </div>
               <div>{it.cantidad} {it.unidad}</div>
               <div style={{ color: it.isAlert ? 'var(--danger)' : 'var(--textSoft)', fontWeight: it.isAlert ? 700 : 500, minWidth: 0, whiteSpace: 'nowrap' }}>
-                €{it.precioReferencia.toFixed(2)}/{it.unidad}
+                {it.tienePrecio === false ? (
+                  <span style={{ color: '#d97706', fontWeight: 800 }}>Sin precio</span>
+                ) : (
+                  <>€{it.precioReferencia.toFixed(2)}/{it.unidad}</>
+                )}
                 {it.isAlert && <span style={{ display: 'block', fontSize: 11 }}>↑{it.percentChange.toFixed(1)}%</span>}
               </div>
               <div style={{ fontWeight: 800, whiteSpace: 'nowrap', color: it.isAlert ? 'var(--danger)' : 'inherit' }}>€{it.coste.toFixed(2)}</div>
