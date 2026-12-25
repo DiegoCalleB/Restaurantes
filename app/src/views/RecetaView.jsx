@@ -147,7 +147,7 @@ export default function RecetaView({ selectedPlatoId, setView, setSelectedId, pl
       <div className="split-2col" style={{ display: 'grid', gridTemplateColumns: '1.5fr 1fr', gap: 20, alignItems: 'start' }}>
         
         {/* Receta e Ingredientes */}
-        <div style={{ background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 16, padding: 22, boxShadow: '0 1px 2px rgba(20,15,10,0.03)' }}>
+        <div style={{ background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 16, padding: 22, boxShadow: '0 1px 2px rgba(20,15,10,0.03)', minWidth: 0, maxWidth: '100%' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 14.5, fontWeight: 800, marginBottom: 16 }}>
             <Scale size={18} color="var(--accent)" />
             Ingredientes de la Receta
@@ -203,7 +203,7 @@ export default function RecetaView({ selectedPlatoId, setView, setSelectedId, pl
         </div>
 
         {/* COLUMNA DERECHA: FOTO DEL PLATO Y RESUMEN FINANCIERO */}
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 20, minWidth: 0, maxWidth: '100%' }}>
 
           {/* TARJETA DE GESTIÓN DE LA FOTO DEL PLATO */}
           <div style={{
@@ -213,8 +213,8 @@ export default function RecetaView({ selectedPlatoId, setView, setSelectedId, pl
             padding: 20,
             textAlign: 'center'
           }}>
-            <div style={{ fontSize: 13, fontWeight: 800, color: 'var(--textSoft)', textTransform: 'uppercase', letterSpacing: '0.05em', marginBottom: 12, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6 }}>
-              <ImageIcon size={16} style={{ color: 'var(--accent)' }} /> Imagen para Carta Digital & Redes
+            <div style={{ fontSize: 13, fontWeight: 800, color: 'var(--textSoft)', textTransform: 'uppercase', letterSpacing: '0.05em', marginBottom: 12, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6, flexWrap: 'wrap', textAlign: 'center', lineHeight: 1.35 }}>
+              <ImageIcon size={16} style={{ color: 'var(--accent)', flexShrink: 0 }} /> Imagen para Carta Digital & Redes
             </div>
 
             <div style={{
@@ -232,6 +232,9 @@ export default function RecetaView({ selectedPlatoId, setView, setSelectedId, pl
             {/* BOTÓN EXPLÍCITO DE SUBIDA DE IMAGEN */}
             <label style={{
               width: '100%',
+              maxWidth: '100%',
+              minWidth: 0,
+              boxSizing: 'border-box',
               display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8,
               padding: '11px', borderRadius: 10,
               background: 'linear-gradient(135deg, var(--accent), var(--accentDeep))',
@@ -239,11 +242,11 @@ export default function RecetaView({ selectedPlatoId, setView, setSelectedId, pl
               boxShadow: '0 4px 12px rgba(59, 110, 165, 0.3)'
             }}>
               {uploading ? (
-                <Loader2 size={16} style={{ animation: 'spin 1s linear infinite' }} />
+                <Loader2 size={16} style={{ animation: 'spin 1s linear infinite', flexShrink: 0 }} />
               ) : (
-                <Camera size={16} />
+                <Camera size={16} style={{ flexShrink: 0 }} />
               )}
-              <span>{uploading ? 'Subiendo a Supabase...' : '📷 Subir / Cambiar Foto del Plato'}</span>
+              <span style={{ whiteSpace: 'normal', lineHeight: 1.3, textAlign: 'center', minWidth: 0 }}>{uploading ? 'Subiendo a Supabase...' : '📷 Subir / Cambiar Foto del Plato'}</span>
               <input 
                 type="file" 
                 accept="image/*"

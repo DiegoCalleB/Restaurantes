@@ -11,9 +11,10 @@ import JSZip from 'jszip';
 import { saveAs } from 'file-saver';
 import { calcularCierreCaja } from '../utils/cierreCaja';
 
-export default function DashboardView({ 
-  isAdmin, 
-  setView, 
+export default function DashboardView({
+  isAdmin,
+  vistaDemo = 'completa',
+  setView,
   setSelectedId, 
   setSelectedPlatoId,
   setAlbaranesFilter, 
@@ -23,6 +24,9 @@ export default function DashboardView({
   localesData = [],
   platosData = []
 }) {
+  // En la vista básica de la demo el panel solo enseña el núcleo: nada de
+  // accesos a módulos de la completa (ChefBot, pedidos, facturas, carta QR).
+  const esBasica = vistaDemo === 'basica';
   const [exporting, setExporting] = useState(false);
   const [ventasDiaInput, setVentasDiaInput] = useState('2100');
 
@@ -122,7 +126,9 @@ export default function DashboardView({
   return (
     <div className="animate-fade-in" style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
       
-      {/* 1. RESUMEN EJECUTIVO CHEFBOT IA & BOTÓN GIGANTE FOTO ALBARÁN */}
+      {/* 1. RESUMEN EJECUTIVO CHEFBOT IA & BOTÓN GIGANTE FOTO ALBARÁN
+          (ChefBot es módulo de la vista completa: en la básica no se pinta) */}
+      {!esBasica && (
       <div style={{
         background: 'var(--hero-bg)',
         borderRadius: 20,
@@ -178,7 +184,9 @@ export default function DashboardView({
                 padding: '3px 10px',
                 borderRadius: 20,
                 border: '1px solid rgba(245, 158, 11, 0.4)',
-                textTransform: 'uppercase'
+                textTransform: 'uppercase',
+                whiteSpace: 'nowrap',
+                flexShrink: 0
               }}>
                 En Vivo
               </span>
@@ -224,6 +232,7 @@ export default function DashboardView({
           </div>
         </button>
       </div>
+      )}
 
       {/* WIDGET DESTACADO: CALCULADORA EXPRESS DE CIERRE DE CAJA */}
       <div style={{
@@ -336,7 +345,10 @@ export default function DashboardView({
             </div>
           </div>
 
-          <div 
+          {/* Pedido Sugerido, Caza-Trampas y Carta QR son módulos de la
+              vista completa: en la básica no se pintan estas tarjetas. */}
+          {!esBasica && (<>
+          <div
             onClick={() => setView('pedidos')}
             className="btn-press"
             style={{
@@ -416,6 +428,7 @@ export default function DashboardView({
               <div style={{ fontSize: 11, color: 'var(--textSoft)' }}>Imprimir peanas de mesa</div>
             </div>
           </div>
+          </>)}
 
           <button
             onClick={handleExport}

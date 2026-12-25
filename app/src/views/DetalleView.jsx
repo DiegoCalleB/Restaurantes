@@ -95,9 +95,9 @@ export default function DetalleView({ selectedId, setView, albaranesData = [], e
 
       <div className="split-2col" style={{ display: 'grid', gridTemplateColumns: '1fr 1.3fr', gap: 20, alignItems: 'start' }}>
         {/* Document Scanner Preview */}
-        <div className="sticky-mobile-off" style={{ background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 16, padding: 16, boxShadow: '0 1px 2px rgba(20,15,10,0.03)' }}>
+        <div className="sticky-mobile-off" style={{ background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 16, padding: 16, boxShadow: '0 1px 2px rgba(20,15,10,0.03)', minWidth: 0, maxWidth: '100%', overflow: 'hidden' }}>
           {selected.imagenUrl ? (
-            <img src={selected.imagenUrl} alt="Albarán" style={{ width: '100%', height: 'auto', borderRadius: 12 }} />
+            <img src={selected.imagenUrl} alt="Albarán" style={{ display: 'block', width: '100%', maxWidth: '100%', height: 'auto', borderRadius: 12 }} />
           ) : (
             <div style={{ aspectRatio: '3/4', borderRadius: 12, background: 'repeating-linear-gradient(135deg, var(--bg), var(--bg) 10px, var(--border) 10px, var(--border) 20px)', display: 'flex', alignItems: 'center', justifyContent: 'center', textAlign: 'center', padding: 20 }}>
               <span style={{ fontFamily: 'ui-monospace, monospace', fontSize: 11.5, color: 'var(--textSoft)', background: 'var(--surface)', padding: '8px 12px', borderRadius: 8, border: '1px solid var(--border)' }}>
@@ -108,7 +108,7 @@ export default function DetalleView({ selectedId, setView, albaranesData = [], e
         </div>
 
         {/* Extracted Data */}
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 16, minWidth: 0, maxWidth: '100%' }}>
           <div style={{ background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 16, padding: 22, boxShadow: '0 1px 2px rgba(20,15,10,0.03)' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 }}>
               <div style={{ fontSize: 14.5, fontWeight: 800 }}>Datos extraídos</div>
