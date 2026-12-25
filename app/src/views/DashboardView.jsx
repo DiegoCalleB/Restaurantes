@@ -29,7 +29,9 @@ export default function DashboardView({
   // accesos a módulos de la completa (ChefBot, pedidos, facturas, carta QR).
   const esBasica = vistaDemo === 'basica';
   const [exporting, setExporting] = useState(false);
-  const [ventasDiaInput, setVentasDiaInput] = useState('2100');
+  // Empieza vacío a propósito: antes venía «2100» escrito de fábrica y los
+  // resultados de la calculadora parecían las ventas reales del día.
+  const [ventasDiaInput, setVentasDiaInput] = useState('');
 
   const cierreCalculado = useMemo(() => {
     return calcularCierreCaja({ ventasBrutas: ventasDiaInput, platos: platosData });
@@ -879,13 +881,13 @@ export default function DashboardView({
               </div>
             ))}
 
-            {platosAjustar.length > 0 && (
+            {platosAjustar.filter(plato => (plato.pvpRecomendado || 0) > (plato.precioVenta || 0)).length > 0 && (
               <>
                 <div style={{ fontSize: 12, fontWeight: 800, color: 'var(--warning)', textTransform: 'uppercase', letterSpacing: '0.04em', marginTop: 6, display: 'flex', alignItems: 'center', gap: 6 }}>
                   <AlertCircle size={14} /> Sugerencias de Ajuste de PVP
                 </div>
 
-                {platosAjustar.map(plato => (
+                {platosAjustar.filter(plato => (plato.pvpRecomendado || 0) > (plato.precioVenta || 0)).map(plato => (
                   <div 
                     key={plato.id} 
                     onClick={() => { if (setSelectedPlatoId) setSelectedPlatoId(plato.id); setView('receta'); }}

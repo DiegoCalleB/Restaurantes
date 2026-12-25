@@ -214,7 +214,7 @@ export default function PromocionView({ restaurantes = [], selectedRestauranteId
       await cargarMedios();
     } catch (err) {
       console.error("Error guardando ficha:", err);
-      showNotification("Error guardando ficha: " + err.message, "danger");
+      showNotification("No se ha podido guardar la ficha. Inténtalo de nuevo, por favor.", "danger");
     } finally {
       setSavingFicha(false);
     }
@@ -237,7 +237,7 @@ export default function PromocionView({ restaurantes = [], selectedRestauranteId
       setDeletingMedio(null);
     } catch (err) {
       console.error("Error al eliminar medio:", err);
-      showNotification("No se pudo eliminar el medio: " + err.message, 'danger');
+      showNotification("No se ha podido eliminar el medio. Inténtalo de nuevo, por favor.", 'danger');
     } finally {
       setDeleting(false);
     }
@@ -293,7 +293,7 @@ export default function PromocionView({ restaurantes = [], selectedRestauranteId
       setShowPitchModal(false);
     } catch (err) {
       console.error("Error al enviar email:", err);
-      showNotification("Error registrando envío de email: " + err.message, 'danger');
+      showNotification("No se ha podido registrar el envío. Inténtalo de nuevo, por favor.", 'danger');
     } finally {
       setSendingEmail(false);
     }

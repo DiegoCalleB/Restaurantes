@@ -2,6 +2,7 @@ import React, { useState, useRef } from 'react';
 import { FileUp, CheckCircle, AlertTriangle, Loader2 } from 'lucide-react';
 import { extraerDatosCarta } from '../geminiService';
 import { guardarCartaExtraida } from '../supabaseClient';
+import { mensajeHumanoError } from '../utils/mensajeError';
 
 export default function SubirCartaView({ setView, selectedRestauranteId, onUploadComplete }) {
   const [uploads, setUploads] = useState([]);
@@ -29,7 +30,7 @@ export default function SubirCartaView({ setView, selectedRestauranteId, onUploa
       if (onUploadComplete) onUploadComplete();
     } catch (error) {
       console.error("Error en archivo", uploadObj.name, error);
-      setUploads(prev => prev.map(u => u.id === uploadObj.id ? { ...u, status: 'error', errorMsg: error.message } : u));
+      setUploads(prev => prev.map(u => u.id === uploadObj.id ? { ...u, status: 'error', errorMsg: mensajeHumanoError(error, 'carta') } : u));
     }
   };
 
@@ -190,7 +191,7 @@ export default function SubirCartaView({ setView, selectedRestauranteId, onUploa
                       {u.status === 'processing' && 'Analizando carta con Gemini e infiriendo ingredientes...'}
                       {u.status === 'saving' && 'Guardando platos en base de datos...'}
                       {u.status === 'done' && `¡Listo! ${u.data?.platosNuevos || 0} platos nuevos añadidos.`}
-                      {u.status === 'error' && `Error: ${u.errorMsg}`}
+                      {u.status === 'error' && u.errorMsg}
                     </div>
                   </div>
                 </div>

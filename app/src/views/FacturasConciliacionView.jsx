@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { FileText, Upload, AlertOctagon, CheckCircle2, ShieldAlert, ArrowRight, Copy, Check, MessageSquare } from 'lucide-react';
 import { extraerDatosFacturaMensual } from '../geminiService';
 import { ReclamacionModal } from '../components/ReclamacionModal';
+import { mensajeHumanoError } from '../utils/mensajeError';
 
 export function FacturasConciliacionView({ albaranes = [], facturasProveedor = [], guardarFacturaProveedor }) {
   const [uploading, setUploading] = useState(false);
@@ -10,35 +11,10 @@ export function FacturasConciliacionView({ albaranes = [], facturasProveedor = [
   const [copiado, setCopiado] = useState(false);
   const [reclamacionModalData, setReclamacionModalData] = useState(null);
 
-  const listFacturas = facturasProveedor.length > 0 ? facturasProveedor : [
-    {
-      id: 'f1',
-      proveedor: 'Distribuciones Ibérica S.L.',
-      numeroFactura: 'FAC-2026-0899',
-      fechaEmision: '31/08/2026',
-      periodoMes: 'Agosto 2026',
-      importeFactura: 2450.00,
-      sumaAlbaranes: 2380.00,
-      diferencia: 70.00,
-      estado: 'incidencia',
-      desgloseDiscrepancias: [
-        'Factura cobra 70.00€ adicionales por 2 entregas urgentes no reflejadas en albarán A-2026-0842.',
-        'Diferencia detectada en precio unitario de Harina de trigo (+17,9% sobre lo pactado).'
-      ]
-    },
-    {
-      id: 'f2',
-      proveedor: 'Mercafresh Mayoristas',
-      numeroFactura: 'FAC-2026-0412',
-      fechaEmision: '31/08/2026',
-      periodoMes: 'Agosto 2026',
-      importeFactura: 1298.00,
-      sumaAlbaranes: 1298.00,
-      diferencia: 0.00,
-      estado: 'conciliada',
-      desgloseDiscrepancias: []
-    }
-  ];
+  // Solo facturas reales auditadas por el usuario. Antes, cuando no había
+  // ninguna, la pantalla enseñaba dos facturas de ejemplo inventadas como
+  // si fueran de verdad: eso ya no pasa; sin datos se explica y ya está.
+  const listFacturas = facturasProveedor;
 
   const handleFileUpload = async (e) => {
     const file = e.target.files?.[0];
@@ -99,7 +75,7 @@ export function FacturasConciliacionView({ albaranes = [], facturasProveedor = [
       setResultado(nuevaFactura);
     } catch (err) {
       console.error("Error en conciliación OCR:", err);
-      alert("No se pudo auditar la factura: " + err.message);
+      alert(mensajeHumanoError(err, 'factura'));
     } finally {
       setUploading(false);
       setAnalizando(false);
@@ -131,7 +107,7 @@ export function FacturasConciliacionView({ albaranes = [], facturasProveedor = [
           </div>
           <h3 className="font-extrabold text-lg mb-4 text-primary">Sube o arrastra la Factura Mensual del Proveedor</h3>
           <p className="text-muted text-sm max-w-md mx-auto">
-            Formatos PDF o Imagen. Gemini OCR cruzará los totales contra tus albaranes validados en 3 segundos.
+            Formatos PDF o Imagen. El lector cruzará los totales contra tus albaranes validados.
           </p>
         </label>
 
@@ -212,6 +188,15 @@ export function FacturasConciliacionView({ albaranes = [], facturasProveedor = [
           <span className="badge badge-accent font-bold">{listFacturas.length} Facturas Registradas</span>
         </div>
 
+        {listFacturas.length === 0 ? (
+          <div className="p-24 text-center">
+            <p className="font-bold text-primary mb-4">Todavía no has auditado ninguna factura.</p>
+            <p className="text-muted text-sm" style={{ maxWidth: 460, margin: '0 auto' }}>
+              Cuando subas la primera factura mensual de un proveedor con el botón de arriba,
+              se cruzará contra tus albaranes y quedará guardada aquí, con su descuadre si lo hay.
+            </p>
+          </div>
+        ) : (
         <div className="scroll-x">
         <table className="table-custom" style={{ minWidth: 800 }}>
           <thead>
@@ -269,6 +254,7 @@ export function FacturasConciliacionView({ albaranes = [], facturasProveedor = [
           </tbody>
         </table>
         </div>
+        )}
       </div>
 
       {/* Modal Agente Negociador */}

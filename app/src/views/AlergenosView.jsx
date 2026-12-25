@@ -43,50 +43,15 @@ function deducirAlergenos(texto) {
   return Array.from(res);
 }
 
-export function AlergenosView({ platos = [], ingredientesBase = [], actualizarStockIngrediente }) {
+export function AlergenosView({ platos = [], ingredientesBase = [], actualizarStockIngrediente, setView }) {
   const [selectedIngr, setSelectedIngr] = useState(null);
   const [selectedAlergenos, setSelectedAlergenos] = useState([]);
   const [showQR, setShowQR] = useState(false);
   const [filtroDieta, setFiltroDieta] = useState('todos'); // 'todos', 'vegetariano', 'vegano'
 
-  const catalogPlatos = platos.length > 0 ? platos : [
-    {
-      id: 'p1',
-      nombre: 'Solomillo de Ternera a la Pimienta',
-      categoria: 'Principales',
-      precioVenta: 24.50,
-      alergenos: ['lacteos', 'gluten', 'sulfitos'],
-      ingredientes: [
-        { nombre: 'Solomillo de ternera', alergenos: [] },
-        { nombre: 'Nata para cocinar', alergenos: ['lacteos'] },
-        { nombre: 'Vino tinto', alergenos: ['sulfitos'] }
-      ]
-    },
-    {
-      id: 'p2',
-      nombre: 'Croquetas Caseras de Jamón',
-      categoria: 'Entrantes',
-      precioVenta: 12.00,
-      alergenos: ['gluten', 'lacteos', 'huevos'],
-      ingredientes: [
-        { nombre: 'Harina de trigo', alergenos: ['gluten'] },
-        { nombre: 'Leche entera', alergenos: ['lacteos'] },
-        { nombre: 'Huevo campero', alergenos: ['huevos'] }
-      ]
-    },
-    {
-      id: 'p3',
-      nombre: 'Merluza a la Vasca',
-      categoria: 'Principales',
-      precioVenta: 21.00,
-      alergenos: ['pescado', 'crustaceos', 'huevos'],
-      ingredientes: [
-        { nombre: 'Merluza fresca', alergenos: ['pescado'] },
-        { nombre: 'Gambas', alergenos: ['crustaceos'] },
-        { nombre: 'Huevo duro', alergenos: ['huevos'] }
-      ]
-    }
-  ];
+  // Solo los platos reales de la carta. Antes, sin platos, se enseñaban
+  // tres platos inventados con sus alérgenos: fuera; sin carta, se dice.
+  const catalogPlatos = platos;
 
   // Filtrado dinámico por dieta
   const platosFiltrados = catalogPlatos.filter(plato => {
@@ -139,13 +104,27 @@ export function AlergenosView({ platos = [], ingredientesBase = [], actualizarSt
         </div>
       </div>
 
-      {/* Preview Modal QR */}
+      {/* Panel QR: el QR de verdad (el que se imprime para las mesas) se
+          genera en «Carta Digital & QR»; aquí no se pinta ningún código
+          falso ni ninguna dirección inventada. */}
       {showQR && (
         <div className="card p-24 mb-24 text-center bg-surface border-accent shadow-md no-print">
-          <QrCode className="mx-auto text-accent mb-8" size={80} />
-          <h3 className="font-extrabold text-md mb-4 text-primary">Código QR para las mesas de tus comensales</h3>
-          <p className="text-xs text-muted mb-12">Tus clientes ven la carta de alérgenos y dietas en tiempo real escaneando el QR.</p>
-          <span className="badge badge-accent font-bold">https://restaurantes.aironlabs.com/alergenos/demo</span>
+          <QrCode className="mx-auto text-accent mb-8" size={48} />
+          <h3 className="font-extrabold text-md mb-4 text-primary">El QR de las mesas está en Carta Digital &amp; QR</h3>
+          <p className="text-xs text-muted mb-12">Ese QR abre tu carta pública, donde cada plato enseña también sus alérgenos. Se genera y se descarga desde allí.</p>
+          {setView && (
+            <button onClick={() => setView('carta_qr')} className="btn btn-primary flex-center gap-8 font-bold" style={{ margin: '0 auto' }}>
+              <QrCode size={16} />
+              <span>Ir a Carta Digital &amp; QR</span>
+            </button>
+          )}
+        </div>
+      )}
+
+      {catalogPlatos.length === 0 && (
+        <div className="card p-24 mb-24 text-center">
+          <p className="font-bold text-primary mb-4">Todavía no hay platos en la carta.</p>
+          <p className="text-muted text-sm">Cuando la carta tenga platos con sus ingredientes, aquí saldrá la ficha de alérgenos de cada uno.</p>
         </div>
       )}
 

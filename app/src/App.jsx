@@ -254,6 +254,8 @@ function App() {
     precios: ['Precios por Confirmar', 'Ingredientes sin precio real: confírmalos uno a uno y la carta será fiable'],
     simulador_menu: ['Simulador de Menú del Día', 'Calcula la rentabilidad real de los combos de menú'],
     receta: ['Detalle del Escandallo', 'Desglose de costes de materia prima'],
+    nuevo_escandallo: ['Nuevo Escandallo', 'Crea un plato con sus ingredientes y su coste'],
+    subir_carta: ['Digitalizar Carta', 'Sube una foto o PDF de tu carta y la IA la convierte en platos'],
     promocion: ['Promoción y Medios', 'Contacta con prensa y TV sin agencias'],
     marketing_social: ['Studio de Marketing & Instagram (IA)', 'Redacción de posts, scripts de reels y promociones virales con Gemini'],
     carta_qr: ['Generador de Código QR & Peanas de Mesa', 'Crea, personaliza e imprime el QR de tu carta digital'],
@@ -575,7 +577,7 @@ function App() {
             {view === 'ayuda' && <AyudaView setView={irA} vistaDemo={vistaDemo} />}
             {view === 'pedidos' && <PedidosView ingredientesBase={ingredientesBase} proveedores={activeProveedores} actualizarStockIngrediente={actualizarStockIngrediente} />}
             {view === 'facturas_conciliacion' && <FacturasConciliacionView albaranes={activeAlbaranes} facturasProveedor={facturasProveedor} guardarFacturaProveedor={guardarFacturaProveedor} />}
-            {view === 'alergenos' && <AlergenosView platos={activePlatos} ingredientesBase={ingredientesBase} actualizarStockIngrediente={actualizarStockIngrediente} />}
+            {view === 'alergenos' && <AlergenosView platos={activePlatos} ingredientesBase={ingredientesBase} actualizarStockIngrediente={actualizarStockIngrediente} setView={irA} />}
             {view === 'albaranes' && <AlbaranesView isAdmin={isAdmin} setView={irA} setSelectedId={setSelectedId} albaranesFilter={albaranesFilter} setAlbaranesFilter={setAlbaranesFilter} albaranesData={activeAlbaranes} eliminarAlbaran={eliminarAlbaran} />}
             {view === 'detalle' && <DetalleView selectedId={selectedId} setView={irA} albaranesData={albaranes} eliminarAlbaran={eliminarAlbaran} ingredientesBase={ingredientesBase} />}
             {view === 'proveedores' && <ProveedoresView isAdmin={isAdmin} proveedoresData={activeProveedores} albaranesData={activeAlbaranes} setView={irA} />}
