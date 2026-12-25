@@ -17,7 +17,7 @@ export default function AlbaranesView({ isAdmin, setView, setSelectedId, albaran
         <select 
           value={albaranesFilter} 
           onChange={(e) => setAlbaranesFilter(e.target.value)}
-          style={{ fontSize: 12.5, fontWeight: 700, padding: '9px 16px', borderRadius: 10, background: 'var(--surface)', border: '1px solid var(--border)', cursor: 'pointer', outline: 'none' }}
+          style={{ fontSize: 12.5, fontWeight: 700, padding: '9px 16px', borderRadius: 10, background: 'var(--surface)', color: 'var(--text)', border: '1px solid var(--border)', cursor: 'pointer', outline: 'none' }}
         >
           <option value="Todos">Estado: Todos</option>
           <option value="procesado">Estado: Procesados</option>

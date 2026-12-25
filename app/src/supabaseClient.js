@@ -158,7 +158,13 @@ export async function guardarAlbaranExtraido(extractedData, imageUrl = null) {
       }
 
       if (pUnit !== null && proveedorId) {
-        // Calcular histórico de precio de este producto para este proveedor
+        // Calcular histórico de precio de este producto para este proveedor.
+        // OJO: la media se calcula SOLO con las compras anteriores — esta
+        // consulta se hace antes de insertar las líneas del albarán nuevo,
+        // así que la línea que se está evaluando NO entra en su propia
+        // media. Meterla diluiría el sobreprecio (p. ej. el solomillo a
+        // 27,63 € frente a la media de las demás compras, 23,68 €, es un
+        // +16,7 %; metiendo la propia línea en la media saldría ~+12 %).
         const { data: hist } = await supabase.from('lineas_albaran')
           .select('precio_unitario, albaranes!inner(proveedor_id)')
           .eq('albaranes.proveedor_id', proveedorId)

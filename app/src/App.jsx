@@ -472,7 +472,7 @@ function App() {
 
         {/* SUB-TABS PESTAÑAS HORIZONTALES PARA MÓDULOS CONSOLIDADOS */}
         {activeHub.subTabs && (
-          <div style={{
+          <div className="subtabs-scroll" style={{
             display: 'flex',
             alignItems: 'center',
             gap: 8,
@@ -492,6 +492,7 @@ function App() {
                     display: 'flex',
                     alignItems: 'center',
                     gap: 8,
+                    flexShrink: 0,
                     padding: '9px 16px',
                     borderRadius: 12,
                     border: isSubActive ? '1px solid var(--accent)' : '1px solid var(--border)',
@@ -528,7 +529,7 @@ function App() {
            </div>
         ) : (
           <>
-            {view === 'dashboard' && <DashboardView isAdmin={isAdmin} setView={irA} setSelectedId={setSelectedId} setSelectedPlatoId={setSelectedPlatoId} setAlbaranesFilter={setAlbaranesFilter} albaranesData={activeAlbaranes} allAlbaranes={albaranes} proveedoresData={activeProveedores} localesData={restaurantes} platosData={activePlatos} />}
+            {view === 'dashboard' && <DashboardView isAdmin={isAdmin} vistaDemo={vistaDemo} setView={irA} setSelectedId={setSelectedId} setSelectedPlatoId={setSelectedPlatoId} setAlbaranesFilter={setAlbaranesFilter} albaranesData={activeAlbaranes} allAlbaranes={albaranes} proveedoresData={activeProveedores} localesData={restaurantes} platosData={activePlatos} />}
             {view === 'pedidos' && <PedidosView ingredientesBase={ingredientesBase} proveedores={activeProveedores} actualizarStockIngrediente={actualizarStockIngrediente} />}
             {view === 'facturas_conciliacion' && <FacturasConciliacionView albaranes={activeAlbaranes} facturasProveedor={facturasProveedor} guardarFacturaProveedor={guardarFacturaProveedor} />}
             {view === 'alergenos' && <AlergenosView platos={activePlatos} ingredientesBase={ingredientesBase} actualizarStockIngrediente={actualizarStockIngrediente} />}
