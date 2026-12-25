@@ -248,7 +248,7 @@ function App() {
     alergenos: ['Carta Oficial de Alérgenos', 'Fichas técnicas y cumplimiento del Reglamento UE 1169/2011'],
     albaranes: ['Albaranes', 'Histórico de albaranes recibidos y su estado'],
     detalle: ['Revisión de albarán', 'Datos extraídos automáticamente por IA'],
-    proveedores: ['Proveedores', 'Comparativa de precio, incidencias y puntualidad'],
+    proveedores: ['Proveedores', 'Lo que le compras a cada uno, sus incidencias y cómo se mueven sus precios'],
     subir: ['Subir albarán', 'Digitaliza un nuevo albarán en segundos'],
     platos: ['Escandallos y Rentabilidad', 'Análisis en tiempo real de tus platos'],
     precios: ['Precios por Confirmar', 'Ingredientes sin precio real: confírmalos uno a uno y la carta será fiable'],
@@ -578,7 +578,7 @@ function App() {
             {view === 'alergenos' && <AlergenosView platos={activePlatos} ingredientesBase={ingredientesBase} actualizarStockIngrediente={actualizarStockIngrediente} />}
             {view === 'albaranes' && <AlbaranesView isAdmin={isAdmin} setView={irA} setSelectedId={setSelectedId} albaranesFilter={albaranesFilter} setAlbaranesFilter={setAlbaranesFilter} albaranesData={activeAlbaranes} eliminarAlbaran={eliminarAlbaran} />}
             {view === 'detalle' && <DetalleView selectedId={selectedId} setView={irA} albaranesData={albaranes} eliminarAlbaran={eliminarAlbaran} ingredientesBase={ingredientesBase} />}
-            {view === 'proveedores' && <ProveedoresView isAdmin={isAdmin} proveedoresData={activeProveedores} />}
+            {view === 'proveedores' && <ProveedoresView isAdmin={isAdmin} proveedoresData={activeProveedores} albaranesData={activeAlbaranes} setView={irA} />}
             {view === 'subir' && <SubirView setView={irA} setSelectedId={setSelectedId} onUploadComplete={refreshData} />}
             {view === 'platos' && <PlatosView platos={activePlatos} setView={irA} setSelectedPlatoId={setSelectedPlatoId} eliminarPlato={eliminarPlato} actualizarPvpPlato={actualizarPvpPlato} actualizarImagenPlato={actualizarImagenPlato} actualizarCategoriaPlato={actualizarCategoriaPlato} ingredientesBase={ingredientesBase} actualizarEscandalloCompleto={actualizarEscandalloCompleto} />}
             {view === 'precios' && <PreciosView platos={activePlatos} ingredientesBase={ingredientesBase} actualizarStockIngrediente={actualizarStockIngrediente} setView={irA} />}

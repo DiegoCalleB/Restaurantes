@@ -129,12 +129,17 @@ export default function AyudaView({ setView, vistaDemo }) {
         </div>
         <div style={texto}>
           Una fila por proveedor con lo que cuenta: cuántos albaranes suyos hay, cuánto le has
-          comprado en total y qué porcentaje de sus albaranes ha traído alguna incidencia. Ese
-          porcentaje va en verde, ámbar o rojo según lo serio que sea.
+          comprado en total, qué porcentaje de sus albaranes ha traído alguna incidencia y cuántos
+          euros de más suman sus sobreprecios. Ese porcentaje va en verde, ámbar o rojo según lo
+          serio que sea. Y al tocar un proveedor se despliega su análisis, todo calculado de sus
+          albaranes de verdad: tu gasto mes a mes, los precios que se han movido (última compra
+          frente a la media de las anteriores, solo en productos que le has comprado más de una
+          vez) y el resumen con sus incidencias y sus euros de más.
         </div>
         <div style={importa}>
-          <strong>Lo que importa:</strong> si un proveedor acumula incidencias, aquí se ve de un
-          vistazo, y es tu argumento cuando te sientes a negociar. No hace falta abrir nada más.
+          <strong>Lo que importa:</strong> si un proveedor acumula incidencias o te va subiendo
+          precios, aquí se ve de un vistazo, con los números en la mano: es tu argumento cuando
+          te sientes a negociar.
         </div>
         <button type="button" style={boton} onClick={() => ir('proveedores')}>
           Ir a Proveedores <ArrowRight size={15} />
