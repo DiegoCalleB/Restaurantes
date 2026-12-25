@@ -1,19 +1,34 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { getInitials, getAvatarBg, getStatusMeta } from '../data';
 import { Trash2 } from 'lucide-react';
 
 export default function AlbaranesView({ isAdmin, setView, setSelectedId, albaranesFilter = 'Todos', setAlbaranesFilter, albaranesData = [], eliminarAlbaran }) {
-  const filteredData = albaranesFilter === 'Todos' 
-    ? albaranesData 
+  const [proveedorFilter, setProveedorFilter] = useState('Todos');
+  const proveedoresUnicos = [...new Set(albaranesData.map(a => a.proveedor).filter(Boolean))].sort();
+
+  const porEstado = albaranesFilter === 'Todos'
+    ? albaranesData
     : albaranesFilter === 'Incidencias'
       ? albaranesData.filter(a => a.estado === 'incidencia' || (a.items && a.items.some(i => i.flag)))
       : albaranesData.filter(a => a.estado === albaranesFilter);
+  const filteredData = proveedorFilter === 'Todos'
+    ? porEstado
+    : porEstado.filter(a => a.proveedor === proveedorFilter);
 
   return (
     <div>
       <div style={{ display: 'flex', gap: 10, marginBottom: 18, flexWrap: 'wrap' }}>
-        <div style={{ fontSize: 12.5, fontWeight: 700, padding: '9px 16px', borderRadius: 10, background: 'var(--surface)', border: '1px solid var(--border)' }}>Proveedor: Todos</div>
-        
+        <select
+          value={proveedorFilter}
+          onChange={(e) => setProveedorFilter(e.target.value)}
+          style={{ fontSize: 12.5, fontWeight: 700, padding: '9px 16px', borderRadius: 10, background: 'var(--surface)', color: 'var(--text)', border: '1px solid var(--border)', cursor: 'pointer', outline: 'none' }}
+        >
+          <option value="Todos">Proveedor: Todos</option>
+          {proveedoresUnicos.map(p => (
+            <option key={p} value={p}>Proveedor: {p}</option>
+          ))}
+        </select>
+
         <select 
           value={albaranesFilter} 
           onChange={(e) => setAlbaranesFilter(e.target.value)}
@@ -23,9 +38,13 @@ export default function AlbaranesView({ isAdmin, setView, setSelectedId, albaran
           <option value="procesado">Estado: Procesados</option>
           <option value="Incidencias">Estado: Con Incidencias</option>
         </select>
-
-        <div style={{ fontSize: 12.5, fontWeight: 700, padding: '9px 16px', borderRadius: 10, background: 'var(--surface)', border: '1px solid var(--border)' }}>Este mes</div>
       </div>
+
+      {filteredData.length === 0 && (
+        <div style={{ background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 14, padding: '18px 20px', marginBottom: 18, fontSize: 13.5, fontWeight: 600, color: 'var(--textSoft)' }}>
+          Con esos filtros no hay ningún albarán. Prueba con otro proveedor u otro estado.
+        </div>
+      )}
 
       {/* VISTA DESKTOP (Tabla con columnas fijas) */}
       <div className="hide-mobile" style={{ background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 16, overflow: 'hidden', boxShadow: '0 1px 2px rgba(20,15,10,0.03)' }}>

@@ -150,7 +150,8 @@ function ActionMediosPropuestosCard({ action, selectedRestauranteId, onNavigate 
       setGuardadosCount(guardados.length);
       setStatus('accepted');
     } catch (err) {
-      alert("Error al guardar los medios seleccionados: " + err.message);
+      console.error("Error guardando medios seleccionados:", err);
+      alert("No se han podido guardar los medios seleccionados. Inténtalo de nuevo, por favor.");
     } finally {
       setSaving(false);
     }
@@ -466,7 +467,8 @@ export default function ChefBotView({ contextoDatos, selectedRestauranteId, isOp
         action: action
       }]);
     } catch (error) {
-      setMessages(prev => [...prev, { role: 'model', text: `❌ **Error**: No he podido conectar con mi cerebro. Asegúrate de tener la API Key de Gemini configurada. (${error.message})` }]);
+      console.error("Error en ChefBot:", error);
+      setMessages(prev => [...prev, { role: 'model', text: 'No he podido responder ahora mismo: el asistente con IA aún no está activado en este despliegue. Prueba más adelante.' }]);
     } finally {
       setLoading(false);
     }

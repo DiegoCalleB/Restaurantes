@@ -522,15 +522,18 @@ export function useAppData() {
   };
 
   useEffect(() => {
+    // 15 segundos: con 7, en conexiones lentas salía un aviso de error
+    // aunque los datos estuvieran a punto de llegar. Y el texto ya no
+    // habla de «permisos de red/proxy», que es jerga técnica.
     const timer = setTimeout(() => {
       setLoading(prev => {
         if (prev) {
-          setErrorMsg("Tiempo de espera agotado (7s) al conectar con Supabase. Comprueba tu conexión a internet o los permisos de red/proxy.");
+          setErrorMsg("Está tardando en cargar tus datos. Comprueba tu conexión a internet y recarga la página.");
           return false;
         }
         return false;
       });
-    }, 7000);
+    }, 15000);
 
     fetchData();
 

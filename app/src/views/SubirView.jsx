@@ -2,6 +2,7 @@ import React, { useState, useRef } from 'react';
 import { FileUp, CheckCircle, AlertTriangle, Loader2, Camera, RotateCw, RefreshCw, Sparkles, Upload, X } from 'lucide-react';
 import { extraerDatosAlbaran } from '../geminiService';
 import { subirArchivoBucket, guardarAlbaranExtraido } from '../supabaseClient';
+import { mensajeHumanoError } from '../utils/mensajeError';
 import { compressAndRotateImage } from '../utils/imagenCompressor';
 
 export default function SubirView({ setView, setSelectedId }) {
@@ -19,14 +20,15 @@ export default function SubirView({ setView, setSelectedId }) {
 
   const processFile = async (uploadObj) => {
     try {
-      // 1. Marcar como uploading
-      setUploads(prev => prev.map(u => u.id === uploadObj.id ? { ...u, status: 'uploading' } : u));
-      const imageUrl = await subirArchivoBucket(uploadObj.file);
-      
-      // 2. Marcar como processing
+      // 1. Leer primero con la IA: si la lectura falla, no se sube ni se
+      // guarda nada, y el mensaje de error puede decirlo con honestidad.
       setUploads(prev => prev.map(u => u.id === uploadObj.id ? { ...u, status: 'processing' } : u));
       const data = await extraerDatosAlbaran(uploadObj.file);
-      
+
+      // 2. Subir la imagen solo cuando la lectura ha funcionado
+      setUploads(prev => prev.map(u => u.id === uploadObj.id ? { ...u, status: 'uploading' } : u));
+      const imageUrl = await subirArchivoBucket(uploadObj.file);
+
       // 3. Guardar en BD Supabase
       const albaranGuardado = await guardarAlbaranExtraido(data, imageUrl);
       data.dbId = albaranGuardado.id;
@@ -35,7 +37,7 @@ export default function SubirView({ setView, setSelectedId }) {
       setUploads(prev => prev.map(u => u.id === uploadObj.id ? { ...u, status: 'done', data } : u));
     } catch (error) {
       console.error("Error en archivo", uploadObj.name, error);
-      setUploads(prev => prev.map(u => u.id === uploadObj.id ? { ...u, status: 'error', errorMsg: error.message } : u));
+      setUploads(prev => prev.map(u => u.id === uploadObj.id ? { ...u, status: 'error', errorMsg: mensajeHumanoError(error, 'albaran') } : u));
     }
   };
 
@@ -72,7 +74,7 @@ export default function SubirView({ setView, setSelectedId }) {
       await handleFiles([compressedFile]);
     } catch (err) {
       console.error("Error comprimiendo imagen:", err);
-      alert("Error procesando la imagen: " + err.message);
+      alert("No se ha podido preparar la foto. Inténtalo de nuevo, por favor.");
     } finally {
       setIsCompressing(false);
     }
@@ -312,7 +314,7 @@ export default function SubirView({ setView, setSelectedId }) {
                       {u.status === 'uploading' && 'Subiendo foto optimizada a Supabase...'}
                       {u.status === 'processing' && 'Extrayendo albarán con Gemini IA...'}
                       {u.status === 'done' && `Guardado: ${u.data?.proveedor} - €${u.data?.importeTotal}`}
-                      {u.status === 'error' && `Error: ${u.errorMsg}`}
+                      {u.status === 'error' && u.errorMsg}
                     </div>
                   </div>
                 </div>

@@ -2,6 +2,7 @@ import React, { useState, useMemo, useEffect } from 'react';
 import { Camera, Sparkles, Copy, Check, Video, Image, Megaphone, Calendar, Send, Loader2, RefreshCw, ThumbsUp, Heart, MessageCircle, Share2, AlertCircle, Settings, CheckCircle2, Globe, ExternalLink, X, Link } from 'lucide-react';
 import { GoogleGenAI } from '@google/genai';
 import { publicarEnInstagram } from '../utils/instagramService';
+import { mensajeHumanoError } from '../utils/mensajeError';
 import { obtenerUrlMetaOAuth, canjearCodigoPorTokenLargaDuracion } from '../utils/instagramOAuthService';
 
 export default function MarketingSocialView({ platos = [], restaurantes = [], selectedRestauranteId }) {
@@ -94,7 +95,7 @@ export default function MarketingSocialView({ platos = [], restaurantes = [], se
           .catch(err => {
             setPublishFeedback({
               type: 'error',
-              message: `Fallo al procesar autenticación OAuth: ${err.message}`
+              message: 'No se ha podido completar la conexión con Meta. Inténtalo de nuevo, por favor.'
             });
           })
           .finally(() => {
@@ -237,9 +238,10 @@ Responde ÚNICAMENTE con un JSON válido estructurado así:
       };
       setHistorialPosts([nuevoPost, ...historialPosts]);
     } catch (err) {
+      console.error("Error publicando en Instagram:", err);
       setPublishFeedback({
         type: 'error',
-        message: err.message
+        message: mensajeHumanoError(err, 'ia')
       });
     } finally {
       setIsPublishing(false);
@@ -749,7 +751,8 @@ function InstagramConfigModal({ restaurante, config, onSave, onClose }) {
       });
       window.location.href = authUrl;
     } catch (err) {
-      alert(`Error al construir URL de OAuth: ${err.message}`);
+      console.error("Error al construir la URL de OAuth de Meta:", err);
+      alert('No se ha podido preparar la conexión con Meta. Revisa el App ID e inténtalo de nuevo.');
     }
   };
 

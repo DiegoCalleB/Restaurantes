@@ -7,18 +7,15 @@ export function PedidosView({ ingredientesBase = [], proveedores = [], actualiza
   const [tempMin, setTempMin] = useState('');
   const [mensajeEnviado, setMensajeEnviado] = useState(null);
 
-  const catalog = ingredientesBase.length > 0 ? ingredientesBase : [
-    { id: '1', nombre: 'Solomillo de Ternera', unidad_medida: 'kg', precio_estimado: 24.90, stock_actual: 3.5, stock_minimo: 10.0, proveedor: 'Distribuciones Ibérica S.L.' },
-    { id: '2', nombre: 'Aceite de Oliva Virgen Extra 5L', unidad_medida: 'unidades', precio_estimado: 19.50, stock_actual: 2.0, stock_minimo: 6.0, proveedor: 'Distribuciones Ibérica S.L.' },
-    { id: '3', nombre: 'Tomate Rama 10kg', unidad_medida: 'unidades', precio_estimado: 16.80, stock_actual: 1.0, stock_minimo: 4.0, proveedor: 'Mercafresh Mayoristas' },
-    { id: '4', nombre: 'Harina de Trigo 25kg', unidad_medida: 'unidades', precio_estimado: 22.10, stock_actual: 5.0, stock_minimo: 3.0, proveedor: 'Distribuciones Ibérica S.L.' },
-    { id: '5', nombre: 'Merluza Fresca', unidad_medida: 'kg', precio_estimado: 20.45, stock_actual: 8.0, stock_minimo: 8.0, proveedor: 'Pescados La Rada' }
-  ];
+  // Solo el catálogo real de ingredientes. Antes, si el catálogo venía
+  // vacío, se enseñaban cinco ingredientes inventados con sus stocks:
+  // fuera; sin catálogo, la vista enseña su estado vacío honesto.
+  const catalog = ingredientesBase;
 
   const faltas = catalog.filter(item => (item.stock_actual || 0) < (item.stock_minimo || 0));
 
   const pedidosPorProveedor = faltas.reduce((acc, item) => {
-    const provNombre = item.proveedor || 'Distribuciones Ibérica S.L.';
+    const provNombre = item.proveedor || 'Sin proveedor asignado';
     if (!acc[provNombre]) acc[provNombre] = [];
     const faltaCantidad = (item.stock_minimo || 0) - (item.stock_actual || 0);
     acc[provNombre].push({
@@ -69,7 +66,13 @@ export function PedidosView({ ingredientesBase = [], proveedores = [], actualiza
         <span className="badge badge-accent font-bold">{faltas.length} Ingredientes bajo mínimo</span>
       </div>
 
-      {Object.keys(pedidosPorProveedor).length === 0 ? (
+      {catalog.length === 0 ? (
+        <div className="card p-32 text-center mb-32">
+          <Package className="text-accent mx-auto mb-12" size={40} />
+          <h3 className="font-bold text-lg mb-4">Todavía no hay ingredientes en el catálogo.</h3>
+          <p className="text-muted text-sm">Cuando la carta tenga escandallos con sus ingredientes, aquí saldrán los pedidos sugeridos según el stock.</p>
+        </div>
+      ) : Object.keys(pedidosPorProveedor).length === 0 ? (
         <div className="card p-32 text-center mb-32">
           <CheckCircle className="text-success mx-auto mb-12" size={40} />
           <h3 className="font-bold text-lg mb-4">¡Todo el stock está cubierto!</h3>
