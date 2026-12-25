@@ -179,6 +179,10 @@ a {
 
 .main-content {
   flex: 1;
+  /* Sin min-width: 0, un hijo flex no puede encoger por debajo del ancho
+     de su contenido y cualquier rejilla ancha descuadra toda la página
+     en móvil (la vista nace cortada por un lado). */
+  min-width: 0;
   background: var(--bg);
   padding: 28px 36px;
   overflow-y: auto;

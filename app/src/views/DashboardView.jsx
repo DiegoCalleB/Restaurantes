@@ -462,7 +462,7 @@ export default function DashboardView({
       </div>
 
       {/* 3. SEMÁFORO DEL NEGOCIO (2 BLOQUES GIGANTES DE CONTROL EJECUTIVO) */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(340px, 1fr))', gap: 20 }}>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(340px, 100%), 1fr))', gap: 20 }}>
         
         {/* BLOQUE 1: COMPRAS Y FACTURAS */}
         <div style={{
@@ -617,16 +617,19 @@ export default function DashboardView({
 
       </div>
 
-      {/* 4. BLOQUE CENTRAL: TOP PROVEEDORES & SALUD DE LA CARTA */}
-      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 16, alignItems: 'stretch' }}>
+      {/* 4. BLOQUE CENTRAL: TOP PROVEEDORES & SALUD DE LA CARTA
+          (split-2col: en pantallas ≤900px se apila en una columna; sin esto
+          las dos tarjetas no pueden encoger por debajo de su contenido y
+          desbordan el ancho del móvil, descuadrando todo el Panel) */}
+      <div className="split-2col" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 16, alignItems: 'stretch' }}>
         
         {/* TOP PROVEEDORES POR GASTO */}
         <div style={{ background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 16, padding: 24, boxShadow: '0 1px 3px rgba(0,0,0,0.03)' }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 18 }}>
-            <div style={{ fontSize: 15, fontWeight: 800 }}>Top Compras por Proveedor</div>
-            <button 
-              onClick={() => setView('proveedores')} 
-              style={{ background: 'none', border: 'none', color: 'var(--accentDeep)', fontSize: 12.5, fontWeight: 700, cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 4 }}
+            <div style={{ fontSize: 15, fontWeight: 800, minWidth: 0 }}>Top Compras por Proveedor</div>
+            <button
+              onClick={() => setView('proveedores')}
+              style={{ background: 'none', border: 'none', color: 'var(--accentDeep)', fontSize: 12.5, fontWeight: 700, cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 4, flexShrink: 0, whiteSpace: 'nowrap' }}
             >
               Ver todos <ChevronRight size={14} />
             </button>
@@ -640,14 +643,14 @@ export default function DashboardView({
 
               return (
                 <div key={i}>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 13, marginBottom: 6 }}>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontWeight: 700 }}>
-                      <span style={{ fontSize: 11, color: 'var(--textSoft)', width: 14 }}>#{i + 1}</span>
-                      {p.nombre}
+                  <div style={{ display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap', gap: '2px 10px', fontSize: 13, marginBottom: 6 }}>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontWeight: 700, minWidth: 0, flex: '1 1 150px' }}>
+                      <span style={{ fontSize: 11, color: 'var(--textSoft)', width: 14, flexShrink: 0 }}>#{i + 1}</span>
+                      <span style={{ minWidth: 0 }}>{p.nombre}</span>
                     </div>
-                    <div style={{ display: 'flex', gap: 10, alignItems: 'center' }}>
-                      <span style={{ fontSize: 11.5, color: 'var(--textSoft)', fontWeight: 600 }}>{pctOfTotal}% del total</span>
-                      <span style={{ fontWeight: 800, color: 'var(--text)' }}>€{impNum.toLocaleString('es-ES', { minimumFractionDigits: 2 })}</span>
+                    <div style={{ display: 'flex', gap: 10, alignItems: 'center', flexShrink: 0 }}>
+                      <span style={{ fontSize: 11.5, color: 'var(--textSoft)', fontWeight: 600, whiteSpace: 'nowrap' }}>{pctOfTotal}% del total</span>
+                      <span style={{ fontWeight: 800, color: 'var(--text)', whiteSpace: 'nowrap' }}>€{impNum.toLocaleString('es-ES', { minimumFractionDigits: 2 })}</span>
                     </div>
                   </div>
                   <div style={{ height: 8, borderRadius: 6, background: 'var(--bg)', overflow: 'hidden' }}>
@@ -668,10 +671,10 @@ export default function DashboardView({
         {/* SALUD DE LA CARTA Y ESCANDALLOS */}
         <div style={{ background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 16, padding: 24, boxShadow: '0 1px 3px rgba(0,0,0,0.03)' }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 18 }}>
-            <div style={{ fontSize: 15, fontWeight: 800 }}>Salud Económica de la Carta</div>
-            <button 
-              onClick={() => setView('platos')} 
-              style={{ background: 'none', border: 'none', color: 'var(--accentDeep)', fontSize: 12.5, fontWeight: 700, cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 4 }}
+            <div style={{ fontSize: 15, fontWeight: 800, minWidth: 0 }}>Salud Económica de la Carta</div>
+            <button
+              onClick={() => setView('platos')}
+              style={{ background: 'none', border: 'none', color: 'var(--accentDeep)', fontSize: 12.5, fontWeight: 700, cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 4, flexShrink: 0, whiteSpace: 'nowrap' }}
             >
               Ver Escandallos <ChevronRight size={14} />
             </button>
@@ -688,13 +691,13 @@ export default function DashboardView({
               <div 
                 key={plato.id} 
                 onClick={() => { if (setSelectedPlatoId) setSelectedPlatoId(plato.id); setView('receta'); }}
-                style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '10px 12px', background: 'var(--successSoft)', borderRadius: 10, cursor: 'pointer' }}
+                style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10, padding: '10px 12px', background: 'var(--successSoft)', borderRadius: 10, cursor: 'pointer' }}
               >
-                <div>
+                <div style={{ minWidth: 0, flex: '1 1 auto' }}>
                   <div style={{ fontSize: 13, fontWeight: 700 }}>{plato.nombre}</div>
                   <div style={{ fontSize: 11, color: 'var(--textSoft)' }}>Coste: €{plato.coste?.toFixed(2)} | PVP: €{plato.precioVenta?.toFixed(2)}</div>
                 </div>
-                <div style={{ textAlign: 'right' }}>
+                <div style={{ textAlign: 'right', flexShrink: 0 }}>
                   <span style={{ fontSize: 13, fontWeight: 900, color: 'var(--success)' }}>{plato.margenPct?.toFixed(1)}%</span>
                   <div style={{ fontSize: 10, color: 'var(--textSoft)' }}>margen bruto</div>
                 </div>
@@ -711,13 +714,13 @@ export default function DashboardView({
                   <div 
                     key={plato.id} 
                     onClick={() => { if (setSelectedPlatoId) setSelectedPlatoId(plato.id); setView('receta'); }}
-                    style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '10px 12px', background: 'var(--warningSoft)', borderRadius: 10, cursor: 'pointer' }}
+                    style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10, padding: '10px 12px', background: 'var(--warningSoft)', borderRadius: 10, cursor: 'pointer' }}
                   >
-                    <div>
+                    <div style={{ minWidth: 0, flex: '1 1 auto' }}>
                       <div style={{ fontSize: 13, fontWeight: 700 }}>{plato.nombre}</div>
                       <div style={{ fontSize: 11, color: 'var(--textSoft)' }}>Actual: €{plato.precioVenta?.toFixed(2)} → <strong style={{ color: 'var(--text)' }}>Rec: €{plato.pvpRecomendado?.toFixed(2)}</strong></div>
                     </div>
-                    <div style={{ textAlign: 'right' }}>
+                    <div style={{ textAlign: 'right', flexShrink: 0 }}>
                       <span style={{ fontSize: 13, fontWeight: 900, color: 'var(--warning)' }}>{plato.margenPct?.toFixed(1)}%</span>
                       <div style={{ fontSize: 10, color: 'var(--textSoft)' }}>margen actual</div>
                     </div>
@@ -735,8 +738,9 @@ export default function DashboardView({
       {isAdmin && localesData.length > 0 && (
         <div style={{ background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 16, padding: 24, boxShadow: '0 1px 3px rgba(0,0,0,0.03)' }}>
           <div style={{ fontSize: 15, fontWeight: 800, marginBottom: 16 }}>Control Cadena de Restaurantes</div>
-          
-          <div style={{ display: 'grid', gridTemplateColumns: '1.6fr 1fr 1fr 1fr', fontSize: 11, fontWeight: 800, color: 'var(--textSoft)', textTransform: 'uppercase', padding: '0 8px 10px', borderBottom: '1px solid var(--border)' }}>
+
+          <div className="scroll-x">
+          <div style={{ display: 'grid', gridTemplateColumns: '1.6fr 1fr 1fr 1fr', minWidth: 520, fontSize: 11, fontWeight: 800, color: 'var(--textSoft)', textTransform: 'uppercase', padding: '0 8px 10px', borderBottom: '1px solid var(--border)' }}>
             <div>Restaurante / Local</div><div>Albaranes</div><div>Gasto Mes</div><div>Incidencias</div>
           </div>
 
@@ -748,7 +752,7 @@ export default function DashboardView({
             const incidsLocal = albsDelLocal.reduce((s, a) => s + (a.items ? a.items.filter(item => item.flag).length : 0), 0);
 
             return (
-              <div key={i} style={{ display: 'grid', gridTemplateColumns: '1.6fr 1fr 1fr 1fr', alignItems: 'center', padding: '14px 8px', borderBottom: '1px solid var(--border)', fontSize: 13.5 }}>
+              <div key={i} style={{ display: 'grid', gridTemplateColumns: '1.6fr 1fr 1fr 1fr', minWidth: 520, alignItems: 'center', padding: '14px 8px', borderBottom: '1px solid var(--border)', fontSize: 13.5 }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 10, fontWeight: 700 }}>
                   <div style={{ width: 32, height: 32, borderRadius: 10, background: getAvatarBg(l.nombre), color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 12, fontWeight: 800 }}>
                     {getInitials(l.nombre)}
@@ -772,6 +776,7 @@ export default function DashboardView({
               </div>
             );
           })}
+          </div>
         </div>
       )}
 
@@ -787,7 +792,8 @@ export default function DashboardView({
           </button>
         </div>
 
-        <div style={{ display: 'grid', gridTemplateColumns: '1.2fr 1.6fr 1fr 1fr 1fr 40px', fontSize: 11, fontWeight: 800, color: 'var(--textSoft)', textTransform: 'uppercase', padding: '0 8px 10px', borderBottom: '1px solid var(--border)' }}>
+        <div className="scroll-x">
+        <div style={{ display: 'grid', gridTemplateColumns: '1.2fr 1.6fr 1fr 1fr 1fr 40px', minWidth: 620, fontSize: 11, fontWeight: 800, color: 'var(--textSoft)', textTransform: 'uppercase', padding: '0 8px 10px', borderBottom: '1px solid var(--border)' }}>
           <div>Nº Albarán</div><div>Proveedor</div><div>Fecha</div><div>Importe</div><div>Estado</div><div></div>
         </div>
 
@@ -797,7 +803,7 @@ export default function DashboardView({
             <div
               key={a.id}
               onClick={() => { setSelectedId(a.id); setView('detalle'); }}
-              style={{ display: 'grid', gridTemplateColumns: '1.2fr 1.6fr 1fr 1fr 1fr 40px', alignItems: 'center', padding: '12px 8px', borderBottom: '1px solid var(--bg)', cursor: 'pointer', fontSize: 13.5, borderRadius: 8, transition: 'background 0.15s ease' }}
+              style={{ display: 'grid', gridTemplateColumns: '1.2fr 1.6fr 1fr 1fr 1fr 40px', minWidth: 620, alignItems: 'center', padding: '12px 8px', borderBottom: '1px solid var(--bg)', cursor: 'pointer', fontSize: 13.5, borderRadius: 8, transition: 'background 0.15s ease' }}
               onMouseEnter={e => e.currentTarget.style.background = 'var(--surface-hover)'}
               onMouseLeave={e => e.currentTarget.style.background = 'transparent'}
             >
@@ -821,6 +827,7 @@ export default function DashboardView({
             </div>
           );
         })}
+        </div>
       </div>
 
     </div>
