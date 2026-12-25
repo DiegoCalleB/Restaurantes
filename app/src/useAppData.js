@@ -238,7 +238,8 @@ export function useAppData() {
             precioUnit: l.precio_unitario,
             total: l.importe_linea,
             flag: l.flag_incidencia,
-            motivo: l.motivo_incidencia
+            motivo: l.motivo_incidencia,
+            ingredienteBaseId: l.ingrediente_base_id || null
           }))
         }));
         setAlbaranes(formattedAlbaranes);
@@ -306,6 +307,12 @@ export function useAppData() {
 
             return {
               nombre: ingBase.nombre || 'Desconocido',
+              ingredienteId: e.ingrediente_id,
+              // Fiabilidad (Fase 2): tiene precio real si la regla de la
+              // app le da un precio > 0 (línea de albarán enlazada más
+              // reciente o, en su defecto, precio_estimado > 0, que es
+              // justo lo que refleja stats.current).
+              tienePrecio: precioKg > 0,
               cantidad: e.cantidad,
               unidad: ingBase.unidad_medida || 'u',
               precioReferencia: precioKg,

@@ -10,6 +10,7 @@ import * as XLSX from 'xlsx';
 import JSZip from 'jszip';
 import { saveAs } from 'file-saver';
 import { calcularCierreCaja } from '../utils/cierreCaja';
+import { fiabilidadPlato, textoFiabilidad } from '../utils/fiabilidad';
 
 export default function DashboardView({
   isAdmin,
@@ -61,6 +62,59 @@ export default function DashboardView({
 
   const platosEstrella = [...platosConEscandallo].sort((a, b) => b.margenPct - a.margenPct).slice(0, 3);
   const platosAjustar = [...platosConEscandallo].sort((a, b) => a.margenPct - b.margenPct).slice(0, 3);
+
+  // --- FASE 3 · LO QUE TE ESTÁ COSTANDO DINERO (solo datos reales) ---
+  // Sobrecoste de cada línea marcada como sobreprecio: lo pagado por
+  // encima de la media de ese mismo producto. La media preferida es la
+  // que la propia app guardó en el motivo al detectar la incidencia;
+  // si no la hay, se calcula con las demás compras del mismo producto.
+  const fmtEur = (n) => (parseFloat(n) || 0).toLocaleString('es-ES', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const mediaDelMotivo = (motivo) => {
+    const m = /Media:\s*€?\s*([\d]+[.,][\d]+)/.exec(motivo || '');
+    return m ? parseFloat(m[1].replace(',', '.')) : null;
+  };
+  const preciosPorProducto = {};
+  albaranesData.forEach(a => (a.items || []).forEach(it => {
+    const clave = (it.producto || '').toLowerCase().trim();
+    if (clave && it.precioUnit > 0) {
+      if (!preciosPorProducto[clave]) preciosPorProducto[clave] = [];
+      preciosPorProducto[clave].push(it.precioUnit);
+    }
+  }));
+  const lineasSobrecoste = [];
+  albaranesData.forEach(a => (a.items || []).forEach(it => {
+    if (!it.flag) return;
+    let media = mediaDelMotivo(it.motivo);
+    if (media === null) {
+      const clave = (it.producto || '').toLowerCase().trim();
+      const otros = (preciosPorProducto[clave] || []).filter(p => p !== it.precioUnit);
+      if (otros.length > 0) media = otros.reduce((s, p) => s + p, 0) / otros.length;
+    }
+    if (media !== null && it.precioUnit > media) {
+      lineasSobrecoste.push({
+        albaran: a,
+        producto: it.producto,
+        precioUnit: it.precioUnit,
+        media,
+        cantidad: it.cantidad || 0,
+        sobrecoste: (it.precioUnit - media) * (it.cantidad || 0)
+      });
+    }
+  }));
+  const sobrecosteTotal = lineasSobrecoste.reduce((s, l) => s + l.sobrecoste, 0);
+  const mayorSubida = lineasSobrecoste.length > 0
+    ? lineasSobrecoste.reduce((max, l) => (l.sobrecoste > max.sobrecoste ? l : max), lineasSobrecoste[0])
+    : null;
+
+  // Fiabilidad global de la carta (Fase 2): platos con el coste completo
+  // frente a platos a los que les falta algún precio, e ingredientes
+  // distintos que quedan sin precio.
+  const platosConReceta = platosData.filter(p => (p.ingredientes || []).length > 0);
+  const platosFiables = platosConReceta.filter(p => fiabilidadPlato(p).fiable);
+  const ingredientesSinPrecio = new Set();
+  platosData.forEach(p => (p.ingredientes || []).forEach(i => {
+    if (!i.tienePrecio && i.ingredienteId) ingredientesSinPrecio.add(i.ingredienteId);
+  }));
 
   // Proveedores top
   const maxGastoProv = Math.max(...proveedoresData.map(p => parseFloat(p.importeTotal) || 0), 1);
@@ -123,9 +177,130 @@ export default function DashboardView({
     }
   };
 
+  const tarjetaResumen = {
+    background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 18,
+    padding: '20px 22px', boxShadow: 'var(--shadow-sm)',
+    display: 'flex', flexDirection: 'column', gap: 10, minWidth: 0
+  };
+  const botonTarjeta = {
+    marginTop: 'auto', alignSelf: 'flex-start', display: 'inline-flex', alignItems: 'center', gap: 7,
+    background: 'var(--bg)', border: '1px solid var(--border)', color: 'var(--text)',
+    padding: '10px 16px', borderRadius: 10, fontSize: 13.5, fontWeight: 800, cursor: 'pointer'
+  };
+
   return (
     <div className="animate-fade-in" style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
-      
+
+      {/* 0. LO QUE TE ESTÁ COSTANDO DINERO (Fase 3): pocas tarjetas, en
+          euros y cada una con su botón. Todo sale de los datos reales
+          ya cargados; debajo queda el panel de siempre, sin tocar. */}
+      <section>
+        <div style={{ fontSize: 12, fontWeight: 800, letterSpacing: '0.1em', textTransform: 'uppercase', color: 'var(--textSoft)', marginBottom: 12 }}>
+          Lo que te está costando dinero
+        </div>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(250px, 100%), 1fr))', gap: 16 }}>
+
+          {/* Gasto y sobreprecios */}
+          <div style={tarjetaResumen}>
+            <div style={{ fontSize: 13, fontWeight: 700, color: 'var(--textSoft)' }}>Compras cargadas</div>
+            <div style={{ fontSize: 26, fontWeight: 900, letterSpacing: '-0.5px' }}>{fmtEur(totalGastoNum)} €</div>
+            <div style={{ fontSize: 13.5, lineHeight: 1.55, color: 'var(--textSoft)' }}>
+              En <strong style={{ color: 'var(--text)' }}>{totalAlbaranes} albaranes</strong>.
+              {lineasSobrecoste.length > 0 && (
+                <> En <strong style={{ color: 'var(--text)' }}>{lineasSobrecoste.length} líneas</strong> el precio vino marcado
+                como sobreprecio: unos <strong style={{ color: 'var(--danger)' }}>{fmtEur(sobrecosteTotal)} € pagados de más</strong> frente
+                a la media de cada producto.</>
+              )}
+            </div>
+            <button type="button" style={botonTarjeta} onClick={() => setView('albaranes')}>
+              Ver los albaranes <ArrowRight size={15} />
+            </button>
+          </div>
+
+          {/* La subida que más cuesta */}
+          {mayorSubida && (
+            <div style={{ ...tarjetaResumen, border: '1px solid rgba(217, 119, 6, 0.45)' }}>
+              <div style={{ fontSize: 13, fontWeight: 700, color: 'var(--textSoft)' }}>La subida que más te cuesta</div>
+              <div style={{ fontSize: 19, fontWeight: 900, lineHeight: 1.3 }}>{mayorSubida.producto}</div>
+              <div style={{ fontSize: 13.5, lineHeight: 1.55, color: 'var(--textSoft)' }}>
+                En el albarán <strong style={{ color: 'var(--text)' }}>{mayorSubida.albaran.numero}</strong> de {mayorSubida.albaran.proveedor} pagaste{' '}
+                <strong style={{ color: 'var(--text)' }}>{fmtEur(mayorSubida.precioUnit)} €</strong> frente a una media de {fmtEur(mayorSubida.media)} €:
+                son <strong style={{ color: 'var(--danger)' }}>{fmtEur(mayorSubida.sobrecoste)} € de más</strong> solo en esa compra
+                ({mayorSubida.cantidad} unidades/kilos).
+              </div>
+              <button
+                type="button"
+                style={{ ...botonTarjeta, background: 'linear-gradient(135deg, var(--accent), var(--accentDeep))', color: '#fff', border: 'none' }}
+                onClick={() => { setSelectedId(mayorSubida.albaran.id); setView('detalle'); }}
+              >
+                Ver el albarán y reclamar <ArrowRight size={15} />
+              </button>
+            </div>
+          )}
+
+          {/* Platos a vigilar */}
+          <div style={tarjetaResumen}>
+            <div style={{ fontSize: 13, fontWeight: 700, color: 'var(--textSoft)' }}>Platos a vigilar</div>
+            {platosAjustar.length > 0 ? (
+              <>
+                <div style={{ fontSize: 13.5, lineHeight: 1.55, color: 'var(--textSoft)' }}>
+                  Los de menor margen con los precios de hoy. Ojo: si a un plato le faltan precios, su margen aún no es el de verdad.
+                </div>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+                  {platosAjustar.map(p => (
+                    <button
+                      key={p.id}
+                      type="button"
+                      onClick={() => { setSelectedPlatoId(p.id); setView('receta'); }}
+                      style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10, textAlign: 'left', background: 'var(--bg)', border: '1px solid var(--border)', borderRadius: 10, padding: '9px 12px', cursor: 'pointer', color: 'var(--text)' }}
+                    >
+                      <span style={{ fontSize: 13, fontWeight: 700, minWidth: 0 }}>
+                        {p.nombre}
+                        <span style={{ display: 'block', fontSize: 11.5, fontWeight: 600, color: fiabilidadPlato(p).fiable ? 'var(--success)' : 'var(--warning, #d97706)' }}>
+                          {textoFiabilidad(p)}
+                        </span>
+                      </span>
+                      <span style={{ fontSize: 13, fontWeight: 800, whiteSpace: 'nowrap' }}>{(p.margenPct || 0).toFixed(1)}%</span>
+                    </button>
+                  ))}
+                </div>
+              </>
+            ) : (
+              <div style={{ fontSize: 13.5, color: 'var(--textSoft)' }}>Todavía no hay escandallos con coste para vigilar.</div>
+            )}
+            <button type="button" style={botonTarjeta} onClick={() => setView('platos')}>
+              Ver los escandallos <ArrowRight size={15} />
+            </button>
+          </div>
+
+          {/* Fiabilidad de la carta */}
+          <div style={tarjetaResumen}>
+            <div style={{ fontSize: 13, fontWeight: 700, color: 'var(--textSoft)' }}>¿Son de fiar estos números?</div>
+            <div style={{ fontSize: 26, fontWeight: 900, letterSpacing: '-0.5px' }}>
+              {platosFiables.length} de {platosConReceta.length} platos
+            </div>
+            <div style={{ fontSize: 13.5, lineHeight: 1.55, color: 'var(--textSoft)' }}>
+              {ingredientesSinPrecio.size > 0 ? (
+                <>Tienen el coste completo. A los demás les faltan precios: en total,{' '}
+                <strong style={{ color: 'var(--text)' }}>{ingredientesSinPrecio.size} ingredientes</strong> de la carta siguen sin precio real
+                y su coste cuenta como cero.</>
+              ) : (
+                <>Tienen el coste completo: todos los ingredientes de la carta tienen precio real.</>
+              )}
+            </div>
+            {ingredientesSinPrecio.size > 0 && (
+              <button
+                type="button"
+                style={{ ...botonTarjeta, background: 'linear-gradient(135deg, var(--accent), var(--accentDeep))', color: '#fff', border: 'none' }}
+                onClick={() => setView('precios')}
+              >
+                Confirmar precios ahora <ArrowRight size={15} />
+              </button>
+            )}
+          </div>
+        </div>
+      </section>
+
       {/* 1. RESUMEN EJECUTIVO CHEFBOT IA & BOTÓN GIGANTE FOTO ALBARÁN
           (ChefBot es módulo de la vista completa: en la básica no se pinta) */}
       {!esBasica && (
