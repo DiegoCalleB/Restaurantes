@@ -1,7 +1,8 @@
 import React, { useState, useEffect } from 'react';
-import { LayoutDashboard, FileText, UploadCloud, Users, ChevronRight, ChevronDown, Loader2, Bot, Package, Menu, X, ChefHat, LogOut, Megaphone, QrCode, Smartphone, Share2, Sun, Moon } from 'lucide-react';
+import { LayoutDashboard, FileText, UploadCloud, Users, ChevronRight, ChevronDown, Loader2, Bot, Package, Menu, X, ChefHat, LogOut, Megaphone, QrCode, Smartphone, Share2, Sun, Moon, BellRing } from 'lucide-react';
 import './index.css';
 import { useAppData } from './useAppData';
+import { calcularAvisos } from './utils/avisos';
 
 const InstagramIcon = ({ size = 16, style = {} }) => (
   <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={style}>
@@ -16,13 +17,14 @@ const InstagramIcon = ({ size = 16, style = {} }) => (
 // escandallos y rentabilidad completos, proveedores). El recorte es
 // solo de amplitud: los módulos extra viven en la vista completa.
 const VISTAS_BASICA = [
-  'dashboard',
+  'dashboard', 'avisos',
   'albaranes', 'subir', 'detalle', 'proveedores',
   'platos', 'receta', 'nuevo_escandallo', 'simulador_menu', 'precios'
 ];
 
 // Vistas que vamos a implementar
 import DashboardView from './views/DashboardView';
+import AvisosView from './views/AvisosView';
 import AlbaranesView from './views/AlbaranesView';
 import SubirView from './views/SubirView';
 import ProveedoresView from './views/ProveedoresView';
@@ -145,6 +147,16 @@ function App() {
       views: ['dashboard']
     },
     {
+      // Avisos (Fase 4): centro de avisos calculados en el cliente.
+      // La insignia con el número de avisos activos se pinta en el
+      // render del sidebar a partir de numAvisosActivos.
+      id: 'avisos',
+      label: 'Avisos',
+      icon: <BellRing size={18} />,
+      defaultView: 'avisos',
+      views: ['avisos']
+    },
+    {
       id: 'compras',
       label: 'Compras & Control',
       icon: <FileText size={18} />,
@@ -220,6 +232,7 @@ function App() {
 
   const titles = {
     dashboard: ['Panel General', 'Resumen de compras y control de albaranes'],
+    avisos: ['Avisos', 'Lo que te está costando dinero, calculado con tus datos y con su botón para actuar'],
     pedidos: ['Pedidos Sugeridos 1-Click', 'Faltas automáticas por Par Stock y envío por WhatsApp'],
     facturas_conciliacion: ['Conciliador "Caza-Trampas"', 'Cruza la factura del proveedor con los albaranes validados'],
     alergenos: ['Carta Oficial de Alérgenos', 'Fichas técnicas y cumplimiento del Reglamento UE 1169/2011'],
@@ -261,6 +274,11 @@ function App() {
       incidenciasPct: albsDelProv.length ? Math.round((countIncidencias / albsDelProv.length) * 100) : 0
     };
   });
+
+  // Avisos activos (Fase 4): mismo cálculo que pinta la vista Avisos,
+  // solo para la insignia del menú. Se recalcula con los datos del
+  // local activo; no escribe nada en ningún sitio.
+  const numAvisosActivos = calcularAvisos(activeAlbaranes, activePlatos).numAvisos;
 
   // Acceso directo desde el QR de mesa: mostrar solo la carta pública,
   // sin el panel de administración (sidebar, menú, selector de local...)
@@ -348,6 +366,16 @@ function App() {
                   {hub.icon}
                 </div>
                 <span>{hub.label}</span>
+                {hub.id === 'avisos' && numAvisosActivos > 0 && (
+                  <span style={{
+                    marginLeft: 'auto', minWidth: 22, height: 22, padding: '0 6px',
+                    borderRadius: 11, background: 'var(--danger)', color: '#fff',
+                    fontSize: 12, fontWeight: 800, display: 'inline-flex',
+                    alignItems: 'center', justifyContent: 'center', flexShrink: 0
+                  }}>
+                    {numAvisosActivos}
+                  </span>
+                )}
               </div>
             );
           })}
@@ -533,6 +561,7 @@ function App() {
         ) : (
           <>
             {view === 'dashboard' && <DashboardView isAdmin={isAdmin} vistaDemo={vistaDemo} setView={irA} setSelectedId={setSelectedId} setSelectedPlatoId={setSelectedPlatoId} setAlbaranesFilter={setAlbaranesFilter} albaranesData={activeAlbaranes} allAlbaranes={albaranes} proveedoresData={activeProveedores} localesData={restaurantes} platosData={activePlatos} />}
+            {view === 'avisos' && <AvisosView albaranesData={activeAlbaranes} platosData={activePlatos} setView={irA} setSelectedId={setSelectedId} setSelectedPlatoId={setSelectedPlatoId} />}
             {view === 'pedidos' && <PedidosView ingredientesBase={ingredientesBase} proveedores={activeProveedores} actualizarStockIngrediente={actualizarStockIngrediente} />}
             {view === 'facturas_conciliacion' && <FacturasConciliacionView albaranes={activeAlbaranes} facturasProveedor={facturasProveedor} guardarFacturaProveedor={guardarFacturaProveedor} />}
             {view === 'alergenos' && <AlergenosView platos={activePlatos} ingredientesBase={ingredientesBase} actualizarStockIngrediente={actualizarStockIngrediente} />}
