@@ -210,9 +210,12 @@ export function useAppData() {
               nombre: p.nombre,
               numAlbaranes: albsDelProv.length,
               importeTotal: totalGastado.toFixed(2),
-              incidenciasPct: albsDelProv.length ? Math.round((countIncidencias / albsDelProv.length) * 100) : 0,
-              variacionPrecio: '0', // Placeholder
-              puntualidad: '100'    // Placeholder
+              incidenciasPct: albsDelProv.length ? Math.round((countIncidencias / albsDelProv.length) * 100) : 0
+              // Sin campos de adorno: la variación de precio y el
+              // sobreprecio por proveedor se calculan de verdad en
+              // utils/proveedores.js, y la puntualidad no se puede
+              // calcular (no guardamos fechas prometidas de entrega),
+              // así que no se enseña.
             };
           });
           setProveedores(provsConMetricas);
