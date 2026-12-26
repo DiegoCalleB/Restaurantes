@@ -27,24 +27,38 @@ import DashboardView from './views/DashboardView';
 import AvisosView from './views/AvisosView';
 import AyudaView from './views/AyudaView';
 import AlbaranesView from './views/AlbaranesView';
-import SubirView from './views/SubirView';
-import ProveedoresView from './views/ProveedoresView';
 import DetalleView from './views/DetalleView';
 import PlatosView from './views/PlatosView';
 import PreciosView from './views/PreciosView';
 import RecetaView from './views/RecetaView';
-import ChefBotView from './views/ChefBotView';
 import NuevoEscandalloView from './views/NuevoEscandalloView';
-import PromocionView from './views/PromocionView';
 import LoginView from './views/LoginView';
-import SubirCartaView from './views/SubirCartaView';
 import SimuladorMenuView from './views/SimuladorMenuView';
-import { PedidosView } from './views/PedidosView';
-import { FacturasConciliacionView } from './views/FacturasConciliacionView';
-import { AlergenosView } from './views/AlergenosView';
 import CartaPublicaView from './views/CartaPublicaView';
-import CartaQRView from './views/CartaQRView';
-import MarketingSocialView from './views/MarketingSocialView';
+
+// Módulos solo de la vista completa: se cargan bajo demanda la primera
+// vez que se abren, para que el paquete inicial (el que descarga el
+// móvil al entrar, casi siempre a la vista básica) sea mucho más
+// ligero. Auditoría 2026-12-26: el paquete único pesaba 1,76 MB.
+const ChefBotView = React.lazy(() => import('./views/ChefBotView'));
+const PromocionView = React.lazy(() => import('./views/PromocionView'));
+const SubirCartaView = React.lazy(() => import('./views/SubirCartaView'));
+const PedidosView = React.lazy(() => import('./views/PedidosView').then(m => ({ default: m.PedidosView })));
+const FacturasConciliacionView = React.lazy(() => import('./views/FacturasConciliacionView').then(m => ({ default: m.FacturasConciliacionView })));
+const AlergenosView = React.lazy(() => import('./views/AlergenosView').then(m => ({ default: m.AlergenosView })));
+const CartaQRView = React.lazy(() => import('./views/CartaQRView'));
+const MarketingSocialView = React.lazy(() => import('./views/MarketingSocialView'));
+// También bajo demanda, aunque son del núcleo: Subir arrastra el SDK
+// de Gemini y Proveedores arrastra Recharts; ninguno hace falta para
+// que el Panel abra rápido, que es lo primero que se ve.
+const SubirView = React.lazy(() => import('./views/SubirView'));
+const ProveedoresView = React.lazy(() => import('./views/ProveedoresView'));
+
+const CargandoModulo = () => (
+  <div style={{ display: 'flex', alignItems: 'center', gap: 10, padding: 32, justifyContent: 'center', color: 'var(--text-muted, #888)' }}>
+    <Loader2 className="animate-spin" size={20} /> Cargando…
+  </div>
+);
 
 function App() {
   const isPublicMenuUrl = typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('view') === 'carta_publica';
@@ -571,7 +585,7 @@ function App() {
               <div style={{ fontSize: 13 }}>{errorMsg}</div>
            </div>
         ) : (
-          <>
+          <React.Suspense fallback={<CargandoModulo />}>
             {view === 'dashboard' && <DashboardView isAdmin={isAdmin} vistaDemo={vistaDemo} setView={irA} setSelectedId={setSelectedId} setSelectedPlatoId={setSelectedPlatoId} setAlbaranesFilter={setAlbaranesFilter} albaranesData={activeAlbaranes} allAlbaranes={albaranes} proveedoresData={activeProveedores} localesData={restaurantes} platosData={activePlatos} />}
             {view === 'avisos' && <AvisosView albaranesData={activeAlbaranes} platosData={activePlatos} setView={irA} setSelectedId={setSelectedId} setSelectedPlatoId={setSelectedPlatoId} />}
             {view === 'ayuda' && <AyudaView setView={irA} vistaDemo={vistaDemo} />}
@@ -592,7 +606,7 @@ function App() {
             {view === 'marketing_social' && <MarketingSocialView platos={activePlatos} restaurantes={restaurantes} selectedRestauranteId={selectedRestauranteId} />}
             {view === 'carta_qr' && <CartaQRView restaurantes={restaurantes} selectedRestauranteId={selectedRestauranteId} onVerCartaPublica={() => irA('carta_publica')} />}
             {view === 'carta_publica' && <CartaPublicaView restaurantes={restaurantes} platos={activePlatos} selectedRestauranteId={selectedRestauranteId} loading={loading} onVolverAlPanel={() => irA('dashboard')} />}
-          </>
+          </React.Suspense>
         )}
       </main>
 
@@ -600,6 +614,7 @@ function App() {
       {vistaDemo === 'completa' && (
       <>
       {/* Persistent Widget para mantener la memoria del chatbot */}
+      <React.Suspense fallback={null}>
       <ChefBotView 
         isOpen={isChatOpen} 
         onClose={() => setIsChatOpen(false)} 
@@ -607,6 +622,7 @@ function App() {
         selectedRestauranteId={selectedRestauranteId} 
         onNavigate={irA}
       />
+      </React.Suspense>
 
       {/* Floating ChefBot Toggle Button (Solo visible en escritorio) */}
       <div 

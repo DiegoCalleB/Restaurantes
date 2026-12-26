@@ -6,9 +6,6 @@ import {
   FileText, QrCode, ShieldAlert, Sparkles, AlertCircle, ArrowRight, DollarSign,
   Bot, Camera
 } from 'lucide-react';
-import * as XLSX from 'xlsx';
-import JSZip from 'jszip';
-import { saveAs } from 'file-saver';
 import { calcularCierreCaja } from '../utils/cierreCaja';
 import { fiabilidadPlato, textoFiabilidad } from '../utils/fiabilidad';
 
@@ -126,6 +123,14 @@ export default function DashboardView({
   const handleExport = async () => {
     setExporting(true);
     try {
+      // xlsx, jszip y file-saver solo se usan en esta exportación:
+      // se cargan bajo demanda para que no engorden el paquete
+      // inicial que descarga el móvil al abrir la app.
+      const [{ default: JSZip }, XLSX, { saveAs }] = await Promise.all([
+        import('jszip'),
+        import('xlsx'),
+        import('file-saver')
+      ]);
       const zip = new JSZip();
       const wb = XLSX.utils.book_new();
       
