@@ -26,7 +26,11 @@ function BloqueEvolucion({ stats, alto }) {
           <LineChart data={stats.evolucion}>
             <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="var(--border)" />
             <XAxis dataKey="name" axisLine={false} tickLine={false} tick={{ fontSize: 12, fill: 'var(--textSoft)' }} dy={10} />
-            <YAxis axisLine={false} tickLine={false} tick={{ fontSize: 12, fill: 'var(--textSoft)' }} dx={-10} />
+            {/* Sin tickFormatter, Recharts pinta el eje con el número en
+                crudo (punto decimal: «6.39»), distinto del resto de la
+                pantalla, que va con fmtEur en es-ES. Auditoría visual
+                2026-12-26: eje unificado a coma decimal. */}
+            <YAxis axisLine={false} tickLine={false} tick={{ fontSize: 12, fill: 'var(--textSoft)' }} dx={-10} width={86} tickFormatter={(v) => fmtEur(v)} />
             <Tooltip
               formatter={(v) => [`${fmtEur(v)} €`, 'Comprado']}
               contentStyle={{ borderRadius: 8, border: 'none', boxShadow: '0 4px 12px rgba(0,0,0,0.1)' }}

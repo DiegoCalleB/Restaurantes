@@ -223,8 +223,13 @@ export default function AyudaView({ setView, vistaDemo }) {
           una tarjeta por compra cara, de más a menos euros; los{' '}
           <strong style={{ color: 'var(--text)' }}>platos que no rentan</strong>, solo los de coste
           fiable con margen por debajo del 65 %, porque a los que les faltan precios no se les puede
-          echar la cuenta sin mentir; y el aviso de precios por confirmar, con su botón para ir a
-          arreglarlo.
+          echar la cuenta sin mentir; el aviso de precios por confirmar, con su botón para ir a
+          arreglarlo; y las <strong style={{ color: 'var(--text)' }}>compras habituales que no han
+          entrado</strong>: productos que compras cada pocos días (3 o más veces en tus albaranes)
+          y cuyo tiempo desde la última compra cargada supera vez y media su ritmo habitual. Cada
+          una dice cada cuánto lo compras, cuánto hace de la última y cuánto sueles pedir — todo
+          sale de tus albaranes cargados, así que si no has subido los últimos, este aviso también
+          te avisa de eso. No es un pedido hecho: es un «esto solía entrar y no ha entrado».
         </div>
         <div style={importa}>
           <strong>Que quede claro:</strong> la app <strong>no manda WhatsApps sola</strong>. Los
