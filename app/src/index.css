@@ -286,10 +286,27 @@ a {
 }
 
 /* Contenedor de scroll horizontal para "tablas" (reales o simuladas con
-   CSS grid) que en pantallas estrechas no caben sin aplastar columnas. */
+   CSS grid) que en pantallas estrechas no caben sin aplastar columnas.
+   Auditoría visual 2026-12-26: sin ninguna pista, la tabla parecía
+   cortada y la gente no sabía que se deslizaba. Ahora lleva scrollbar
+   fina visible y una sombra interior en el borde derecho que avisa
+   de que hay más contenido hacia ese lado. */
 .scroll-x {
   overflow-x: auto;
   -webkit-overflow-scrolling: touch;
+  scrollbar-width: thin;
+  scrollbar-color: var(--border-dark) transparent;
+  box-shadow: inset -18px 0 18px -18px rgba(0, 0, 0, 0.45);
+}
+.scroll-x::-webkit-scrollbar {
+  height: 5px;
+}
+.scroll-x::-webkit-scrollbar-thumb {
+  background: var(--border-dark);
+  border-radius: 99px;
+}
+.scroll-x::-webkit-scrollbar-track {
+  background: transparent;
 }
 
 /* Desplegables nativos: sin esto, en tema oscuro el navegador pinta las
@@ -301,10 +318,14 @@ select option {
 }
 
 /* Fila de pestañas superiores: scrollbar fina pero VISIBLE, para que en
-   móvil se entienda que la fila se desplaza y no parezca cortada. */
+   móvil se entienda que la fila se desplaza y no parezca cortada.
+   La sombra interior del borde derecho refuerza la pista: la última
+   pastilla visible se funde hacia la sombra en vez de cortarse a pelo
+   (auditoría visual 2026-12-26). */
 .subtabs-scroll {
   scrollbar-width: thin;
   scrollbar-color: var(--border-dark) transparent;
+  box-shadow: inset -18px 0 18px -18px rgba(0, 0, 0, 0.45);
 }
 .subtabs-scroll::-webkit-scrollbar {
   height: 5px;
@@ -795,6 +816,12 @@ select option {
   .main-content {
     padding: 16px;
     padding-top: 64px;
+    /* La navegación inferior flotante mide ~76 px: sin este colchón
+       tapaba las últimas líneas de las vistas largas (pasaba en la
+       vista previa de Carta QR y en Facturas, auditoría visual
+       2026-12-26). Se pone aquí, en el contenedor común, para que
+       ninguna vista presente ni futura nazca tapada. */
+    padding-bottom: 110px;
   }
 
   .mobile-nav-toggle {

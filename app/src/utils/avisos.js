@@ -17,6 +17,17 @@
 //   su margen saldría inflado y sería mentir.
 // - Precios por confirmar: UN aviso agregado con los platos a los que
 //   les falta algún precio y cuántos ingredientes distintos son.
+// - Compras habituales que no han entrado (punto 8 del plan de acción
+//   2026-12-26, por la vía del histórico): para cada producto comprado
+//   en 3 o más fechas distintas, el ritmo es la MEDIANA de los días
+//   entre compras consecutivas (con 2-4 intervalos, la mediana aguanta
+//   mejor un hueco raro que la media). Está vencido cuando los días
+//   desde la última compra superan el ritmo × 1,5. La cantidad
+//   habitual es la media de lo comprado en cada fecha (si un mismo día
+//   hay dos líneas del producto, se suman: fue una sola compra). El
+//   proveedor habitual solo se enseña si TODAS las compras son al
+//   mismo. Todo sale de los albaranes cargados: si no se han subido
+//   los últimos, este aviso también avisa de eso.
 
 import { fiabilidadPlato } from './fiabilidad';
 
@@ -29,6 +40,80 @@ export function fmtEur(n) {
 function mediaDelMotivo(motivo) {
   const m = /Media:\s*€?\s*([\d]+[.,][\d]+)/.exec(motivo || '');
   return m ? parseFloat(m[1].replace(',', '.')) : null;
+}
+
+export const FACTOR_VENCIMIENTO_HABITUAL = 1.5; // días desde la última > ritmo × esto → vencido
+export const MIN_COMPRAS_HABITUAL = 3; // fechas distintas mínimas para hablar de "habitual"
+
+// La fecha del albarán llega como '22/6/2026' (formato es-ES de
+// useAppData); se acepta también ISO '2026-06-22' por si cambia.
+function parseFechaAlbaran(fecha) {
+  if (!fecha) return null;
+  const iso = /^(\d{4})-(\d{2})-(\d{2})/.exec(fecha);
+  if (iso) return new Date(+iso[1], +iso[2] - 1, +iso[3]);
+  const es = /^(\d{1,2})\/(\d{1,2})\/(\d{4})/.exec(fecha);
+  if (es) return new Date(+es[3], +es[2] - 1, +es[1]);
+  const d = new Date(fecha);
+  return isNaN(d) ? null : d;
+}
+
+function mediana(nums) {
+  const s = [...nums].sort((a, b) => a - b);
+  const mitad = Math.floor(s.length / 2);
+  return s.length % 2 ? s[mitad] : (s[mitad - 1] + s[mitad]) / 2;
+}
+
+export function fmtCantidad(n) {
+  return (parseFloat(n) || 0).toLocaleString('es-ES', { maximumFractionDigits: 2 });
+}
+
+export function calcularComprasHabituales(albaranes = [], hoy = new Date()) {
+  const porProducto = {};
+  albaranes.forEach(a => {
+    const fecha = parseFechaAlbaran(a.fecha);
+    if (!fecha) return;
+    (a.items || []).forEach(it => {
+      const clave = (it.producto || '').toLowerCase().trim();
+      if (!clave) return;
+      if (!porProducto[clave]) porProducto[clave] = { producto: it.producto, porFecha: {}, proveedores: [] };
+      const claveFecha = fecha.toISOString().slice(0, 10);
+      if (!porProducto[clave].porFecha[claveFecha]) {
+        porProducto[clave].porFecha[claveFecha] = { fecha, fechaTexto: a.fecha, cantidad: 0, albaranId: a.id };
+      }
+      porProducto[clave].porFecha[claveFecha].cantidad += it.cantidad || 0;
+      porProducto[clave].proveedores.push(a.proveedor);
+    });
+  });
+
+  const hoySinHora = new Date(hoy.getFullYear(), hoy.getMonth(), hoy.getDate());
+  const vencidas = [];
+  Object.values(porProducto).forEach(p => {
+    const compras = Object.values(p.porFecha).sort((x, y) => x.fecha - y.fecha);
+    if (compras.length < MIN_COMPRAS_HABITUAL) return;
+    const intervalos = [];
+    for (let i = 1; i < compras.length; i++) {
+      intervalos.push(Math.round((compras[i].fecha - compras[i - 1].fecha) / 86400000));
+    }
+    const ritmo = mediana(intervalos);
+    if (!(ritmo > 0)) return;
+    const ultima = compras[compras.length - 1];
+    const diasDesde = Math.round((hoySinHora - ultima.fecha) / 86400000);
+    if (diasDesde <= ritmo * FACTOR_VENCIMIENTO_HABITUAL) return;
+    const proveedorHabitual = p.proveedores.every(x => x === p.proveedores[0]) ? p.proveedores[0] : null;
+    vencidas.push({
+      producto: p.producto,
+      numCompras: compras.length,
+      ritmoDias: ritmo,
+      ultimaFecha: ultima.fechaTexto,
+      ultimoAlbaranId: ultima.albaranId,
+      diasDesde,
+      retrasoDias: diasDesde - ritmo,
+      cantidadHabitual: compras.reduce((s, c) => s + c.cantidad, 0) / compras.length,
+      proveedor: proveedorHabitual
+    });
+  });
+  vencidas.sort((x, y) => y.retrasoDias - x.retrasoDias);
+  return vencidas;
 }
 
 export function calcularAvisos(albaranes = [], platos = []) {
@@ -89,6 +174,9 @@ export function calcularAvisos(albaranes = [], platos = []) {
     if (!i.tienePrecio && i.ingredienteId) ingredientesSinPrecio.add(i.ingredienteId);
   }));
 
+  // --- Compras habituales que no han entrado ---
+  const comprasVencidas = calcularComprasHabituales(albaranes);
+
   // --- Resumen del periodo cargado ---
   const gastoTotal = albaranes.reduce((s, a) => s + (parseFloat(a.importe) || 0), 0);
 
@@ -105,6 +193,17 @@ export function calcularAvisos(albaranes = [], platos = []) {
       texto: `Reclama los ${fmtEur(top.sobrecoste)} € de más de ${top.producto} a ${top.proveedor} (albarán ${top.numero}). Es el dinero más claro que hay sobre la mesa.`,
       aviso: top
     };
+  } else if (comprasVencidas.length > 0 && comprasVencidas[0].diasDesde >= comprasVencidas[0].ritmoDias * 3) {
+    // Una compra habitual solo pasa a «lo primero» si no hay euros que
+    // reclamar y su retraso es llamativo de verdad (el triple de su
+    // ritmo o más): estos avisos no tienen euros contados y no deben
+    // tapar a los que sí los tienen.
+    const top = comprasVencidas[0];
+    recomendacion = {
+      tipo: 'habitual',
+      texto: `Échale un ojo a ${top.producto}: lo compras cada ~${Math.round(top.ritmoDias)} días y la última compra cargada es de hace ${top.diasDesde} días. O se ha acabado, o faltan albaranes por subir.`,
+      aviso: top
+    };
   } else if (platosSinFiabilidad.length > 0) {
     recomendacion = {
       tipo: 'precios',
@@ -119,10 +218,11 @@ export function calcularAvisos(albaranes = [], platos = []) {
     };
   }
 
-  const numAvisos = sobreprecios.length + noRentan.length + (platosSinFiabilidad.length > 0 ? 1 : 0);
+  const numAvisos = sobreprecios.length + noRentan.length + comprasVencidas.length + (platosSinFiabilidad.length > 0 ? 1 : 0);
 
   return {
     sobreprecios,
+    comprasVencidas,
     sobrecosteTotal,
     noRentan,
     preciosPendientes: {
@@ -162,6 +262,10 @@ export function textoResumen(avisos) {
     lineas.push(`Pagado de más en sobreprecios: ${fmtEur(avisos.sobrecosteTotal)} € en ${avisos.sobreprecios.length} compras.`);
   } else {
     lineas.push('Sin sobreprecios que reclamar.');
+  }
+  if ((avisos.comprasVencidas || []).length > 0) {
+    const top = avisos.comprasVencidas[0];
+    lineas.push(`Compras habituales que no han entrado: ${avisos.comprasVencidas.length} productos. El que más: ${top.producto}, lo compras cada ~${Math.round(top.ritmoDias)} días y la última compra cargada es de hace ${top.diasDesde} días.`);
   }
   if (avisos.noRentan.length > 0) {
     lineas.push(`Platos con coste fiable que no rentan (margen < ${UMBRAL_MARGEN_MINIMO} %): ${avisos.noRentan.map(p => p.nombre).join(', ')}.`);

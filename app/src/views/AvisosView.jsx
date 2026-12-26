@@ -1,6 +1,6 @@
 import React, { useMemo } from 'react';
-import { AlertTriangle, ArrowRight, BellRing, CheckCircle2, MessageCircle, PiggyBank, ShieldAlert, TrendingDown } from 'lucide-react';
-import { calcularAvisos, fmtEur, textoReclamacion, textoResumen, urlWhatsApp, UMBRAL_MARGEN_MINIMO } from '../utils/avisos';
+import { AlertTriangle, ArrowRight, BellRing, CalendarClock, CheckCircle2, MessageCircle, PiggyBank, ShieldAlert, TrendingDown } from 'lucide-react';
+import { calcularAvisos, fmtCantidad, fmtEur, textoReclamacion, textoResumen, urlWhatsApp, UMBRAL_MARGEN_MINIMO } from '../utils/avisos';
 
 // Avisos (Fase 4 del PLAN-PERFECTO, en su versión honesta de hoy):
 // la app todavía no puede mandar WhatsApp sola — no hay WhatsApp
@@ -11,7 +11,7 @@ import { calcularAvisos, fmtEur, textoReclamacion, textoResumen, urlWhatsApp, UM
 // solo y nada se escribe en la base de datos.
 export default function AvisosView({ albaranesData = [], platosData = [], setView, setSelectedId, setSelectedPlatoId }) {
   const avisos = useMemo(() => calcularAvisos(albaranesData, platosData), [albaranesData, platosData]);
-  const { sobreprecios, noRentan, preciosPendientes, recomendacion } = avisos;
+  const { sobreprecios, comprasVencidas, noRentan, preciosPendientes, recomendacion } = avisos;
 
   const tarjeta = {
     background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 16,
@@ -122,6 +122,60 @@ export default function AvisosView({ albaranesData = [], platosData = [], setVie
             ))}
           </div>
         )}
+      </section>
+
+      {/* COMPRAS HABITUALES QUE NO HAN ENTRADO: ritmo calculado del
+          histórico real de albaranes (mediana de días entre compras,
+          vencido si el tiempo desde la última supera el ritmo × 1,5).
+          Sin euros: no es un pedido sugerido, es un "esto solías
+          comprarlo y no ha entrado". */}
+      <section>
+        <div style={tituloSeccion}>Compras habituales que no han entrado</div>
+        {comprasVencidas.length === 0 ? (
+          <div style={sinAvisos}>
+            <CheckCircle2 size={18} style={{ color: 'var(--success)', flexShrink: 0 }} />
+            Nada vencido: tus compras habituales van a su ritmo.
+          </div>
+        ) : (
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+            {comprasVencidas.map(c => (
+              <div key={c.producto} style={tarjeta}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 12, flexWrap: 'wrap' }}>
+                  <div style={{ minWidth: 0 }}>
+                    <div style={{ fontSize: 16.5, fontWeight: 900, lineHeight: 1.3, display: 'flex', alignItems: 'center', gap: 8 }}>
+                      <CalendarClock size={18} style={{ color: 'var(--accent)', flexShrink: 0 }} /> {c.producto}
+                    </div>
+                    <div style={{ fontSize: 13, color: 'var(--textSoft)', marginTop: 3 }}>
+                      Última compra cargada: {c.ultimaFecha}{c.proveedor ? ` · ${c.proveedor}` : ''}
+                    </div>
+                  </div>
+                  <div style={{ textAlign: 'right', flexShrink: 0 }}>
+                    <div style={{ fontSize: 20, fontWeight: 900, color: 'var(--danger)' }}>{c.diasDesde} días</div>
+                    <div style={{ fontSize: 11.5, fontWeight: 700, color: 'var(--textSoft)' }}>SIN COMPRAR (RITMO: CADA ~{Math.round(c.ritmoDias)} DÍAS)</div>
+                  </div>
+                </div>
+                <div style={{ fontSize: 13.5, lineHeight: 1.55, color: 'var(--textSoft)', marginTop: 10 }}>
+                  Lo has comprado {c.numCompras} veces, cada ~{Math.round(c.ritmoDias)} días, y sueles pedir
+                  ~{fmtCantidad(c.cantidadHabitual)} cada vez. O toca pedirlo, o faltan albaranes por subir:
+                  esto sale solo de los que tienes cargados.
+                </div>
+                <div style={{ display: 'flex', gap: 10, marginTop: 14, flexWrap: 'wrap' }}>
+                  <button
+                    type="button"
+                    style={boton}
+                    onClick={() => { setSelectedId(c.ultimoAlbaranId); setView('detalle'); }}
+                  >
+                    Ver la última compra <ArrowRight size={15} />
+                  </button>
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+        <div style={{ fontSize: 12.5, color: 'var(--textSoft)', marginTop: 10, lineHeight: 1.5 }}>
+          El criterio, sin letra pequeña: productos comprados en 3 o más fechas distintas cuyo tiempo
+          desde la última compra supera vez y media su ritmo habitual (la mediana de días entre compras).
+        </div>
       </section>
 
       {/* PLATOS QUE NO RENTAN: solo los de coste fiable */}

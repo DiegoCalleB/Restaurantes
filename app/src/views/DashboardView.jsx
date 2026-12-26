@@ -49,8 +49,17 @@ export default function DashboardView({
 
   // Carta & Escandallos
   const platosConEscandallo = platosData.filter(p => p.coste > 0);
-  const sumaMargenPct = platosConEscandallo.reduce((s, p) => s + (p.margenPct || 0), 0);
-  const margenMedioPct = platosConEscandallo.length > 0 ? (sumaMargenPct / platosConEscandallo.length) : 0;
+  // MARGEN MEDIO DEL TITULAR: solo sobre platos con el coste COMPLETO
+  // (fiables, regla de la Fase 2). Meter en la media platos a los que
+  // les faltan precios — esos ingredientes cuentan como cero y el
+  // margen sale inflado (con los datos de hoy salía un 88,2 % que no
+  // es verdad) — sería engañar en el titular más visible de la app.
+  // La media honesta es la de los fiables, y la tarjeta dice cuántos
+  // son. Auditoría visual 2026-12-26.
+  const platosFiablesMedia = platosConReceta.filter(p => fiabilidadPlato(p).fiable);
+  const sumaMargenPct = platosFiablesMedia.reduce((s, p) => s + (p.margenPct || 0), 0);
+  const margenMedioPct = platosFiablesMedia.length > 0 ? (sumaMargenPct / platosFiablesMedia.length) : 0;
+  const platosFiablesEnRiesgo = platosFiablesMedia.filter(p => (p.margenPct || 0) < 65);
   
   // Alerta de margen: solo food cost alto. hasAlert ya viene calculado así
   // desde useAppData (coste > 0 y margen < 65 %); la subida de precio de un
@@ -380,7 +389,7 @@ export default function DashboardView({
                   {platosEnRiesgo.length > 0 && <span><ChefHat size={15} style={{ display: 'inline', color: 'var(--warning)', verticalAlign: '-2px' }} /> Hay <strong className="tabular-nums">{platosEnRiesgo.length} platos</strong> con margen vulnerable.</span>}
                 </>
               ) : (
-                <span><Sparkles size={15} style={{ display: 'inline', color: 'var(--accent)', verticalAlign: '-2px' }} /> <strong>Todo bajo control hoy.</strong> Compras sin sobrecostes y rentabilidad media en un sólido <strong className="tabular-nums">{margenMedioPct.toFixed(1)}%</strong>.</span>
+                <span><Sparkles size={15} style={{ display: 'inline', color: 'var(--accent)', verticalAlign: '-2px' }} /> <strong>Todo bajo control hoy.</strong> Compras sin sobrecostes y, en los platos con el coste completo, una rentabilidad media de <strong className="tabular-nums">{margenMedioPct.toFixed(1)}%</strong>.</span>
               )}
             </div>
           </div>
@@ -750,7 +759,11 @@ export default function DashboardView({
                     Rentabilidad & Margen Carta
                   </div>
                   <div style={{ fontSize: 20, fontWeight: 900, color: 'var(--text)', marginTop: 2 }}>
-                    {platosEnRiesgo.length > 0 ? <><span className="tabular-nums">{platosEnRiesgo.length}</span> Platos en Alerta de Margen</> : 'Carta Altamente Rentable'}
+                    {platosFiablesMedia.length === 0
+                      ? 'Rentabilidad aún por confirmar'
+                      : platosFiablesEnRiesgo.length > 0
+                        ? <><span className="tabular-nums">{platosFiablesEnRiesgo.length}</span> Platos en Alerta de Margen</>
+                        : 'Carta rentable en los platos con coste completo'}
                   </div>
                 </div>
               </div>
@@ -758,11 +771,13 @@ export default function DashboardView({
 
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12, marginTop: 18, background: 'var(--semaforo-inner-bg)', borderRadius: 12, padding: 12, border: '1px solid var(--semaforo-inner-border)' }}>
               <div>
-                <div style={{ fontSize: 11, color: 'var(--textSoft)', fontWeight: 700 }}>MARGEN BRUTO MEDIO</div>
+                <div style={{ fontSize: 11, color: 'var(--textSoft)', fontWeight: 700 }}>MARGEN BRUTO MEDIO (SOLO COSTE COMPLETO)</div>
                 <div className="tabular-nums" style={{ fontSize: 22, fontWeight: 900, color: margenMedioPct >= 70 ? 'var(--success)' : 'var(--warning)' }}>
-                  {margenMedioPct.toFixed(1)}%
+                  {platosFiablesMedia.length > 0 ? `${margenMedioPct.toFixed(1)}%` : '—'}
                 </div>
-                <div style={{ fontSize: 11, color: 'var(--textSoft)' }}>Objetivo recomendado ≥ 70%</div>
+                <div style={{ fontSize: 11, color: 'var(--textSoft)' }}>
+                  {platosFiablesMedia.length} de {platosConReceta.length} platos con el coste completo · Objetivo ≥ 70%
+                </div>
               </div>
               <div>
                 <div style={{ fontSize: 11, color: 'var(--textSoft)', fontWeight: 700 }}>PLATOS VULNERABLES</div>
