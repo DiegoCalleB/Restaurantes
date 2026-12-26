@@ -251,8 +251,21 @@ export function useAppData() {
       // 3. Procesar Platos y Escandallos (Rentabilidad Viva y Alérgenos)
       if (platosData && escandallosData && ingrData) {
         const preciosIngredientes = {};
-        
-        (albs || []).forEach(a => {
+
+        // El precio "actual" de un ingrediente es el de su compra más
+        // reciente POR FECHA DEL ALBARÁN, no por orden de carga en la
+        // base de datos (creado_en): los albaranes antiguos cargados a
+        // posteriori (p. ej. una importación) quedaban como "actuales"
+        // y pisaban compras posteriores. Auditoría 2026-12-26: el
+        // solomillo salía a 27,63 € (albarán del 05/06, el caro) cuando
+        // la última compra, del 10/07, fue a 23,03 €.
+        const albsPorFecha = [...(albs || [])].sort((x, y) => {
+          const fx = x.fecha || '', fy = y.fecha || '';
+          if (fx !== fy) return fy.localeCompare(fx);
+          return (y.creado_en || '').localeCompare(x.creado_en || '');
+        });
+
+        albsPorFecha.forEach(a => {
           (a.lineas_albaran || []).forEach(l => {
             if (l.ingrediente_base_id && l.precio_unitario) {
               if (!preciosIngredientes[l.ingrediente_base_id]) {
