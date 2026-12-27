@@ -8,6 +8,7 @@ import {
 } from 'lucide-react';
 import { calcularCierreCaja } from '../utils/cierreCaja';
 import { fiabilidadPlato, textoFiabilidad } from '../utils/fiabilidad';
+import { esSugerenciaPvp } from '../utils/calculos';
 
 export default function DashboardView({
   isAdmin,
@@ -908,13 +909,13 @@ export default function DashboardView({
               </div>
             ))}
 
-            {platosAjustar.filter(plato => (plato.pvpRecomendado || 0) > (plato.precioVenta || 0)).length > 0 && (
+            {platosAjustar.filter(esSugerenciaPvp).length > 0 && (
               <>
                 <div style={{ fontSize: 12, fontWeight: 800, color: 'var(--warning)', textTransform: 'uppercase', letterSpacing: '0.04em', marginTop: 6, display: 'flex', alignItems: 'center', gap: 6 }}>
                   <AlertCircle size={14} /> Sugerencias de Ajuste de PVP
                 </div>
 
-                {platosAjustar.filter(plato => (plato.pvpRecomendado || 0) > (plato.precioVenta || 0)).map(plato => (
+                {platosAjustar.filter(esSugerenciaPvp).map(plato => (
                   <div 
                     key={plato.id} 
                     onClick={() => { if (setSelectedPlatoId) setSelectedPlatoId(plato.id); setView('receta'); }}
