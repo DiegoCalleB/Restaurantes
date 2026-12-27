@@ -23,6 +23,7 @@ const VISTAS_BASICA = [
 ];
 
 // Vistas que vamos a implementar
+import ErrorBoundary from './components/ErrorBoundary';
 import DashboardView from './views/DashboardView';
 import AvisosView from './views/AvisosView';
 import AyudaView from './views/AyudaView';
@@ -585,6 +586,7 @@ function App() {
               <div style={{ fontSize: 13 }}>{errorMsg}</div>
            </div>
         ) : (
+          <ErrorBoundary key={`${vistaDemo}-${view}`} onVolver={() => irA('dashboard')}>
           <React.Suspense fallback={<CargandoModulo />}>
             {view === 'dashboard' && <DashboardView isAdmin={isAdmin} vistaDemo={vistaDemo} setView={irA} setSelectedId={setSelectedId} setSelectedPlatoId={setSelectedPlatoId} setAlbaranesFilter={setAlbaranesFilter} albaranesData={activeAlbaranes} allAlbaranes={albaranes} proveedoresData={activeProveedores} localesData={restaurantes} platosData={activePlatos} />}
             {view === 'avisos' && <AvisosView albaranesData={activeAlbaranes} platosData={activePlatos} setView={irA} setSelectedId={setSelectedId} setSelectedPlatoId={setSelectedPlatoId} />}
@@ -607,6 +609,7 @@ function App() {
             {view === 'carta_qr' && <CartaQRView restaurantes={restaurantes} selectedRestauranteId={selectedRestauranteId} onVerCartaPublica={() => irA('carta_publica')} />}
             {view === 'carta_publica' && <CartaPublicaView restaurantes={restaurantes} platos={activePlatos} selectedRestauranteId={selectedRestauranteId} loading={loading} onVolverAlPanel={() => irA('dashboard')} />}
           </React.Suspense>
+          </ErrorBoundary>
         )}
       </main>
 
@@ -614,6 +617,7 @@ function App() {
       {vistaDemo === 'completa' && (
       <>
       {/* Persistent Widget para mantener la memoria del chatbot */}
+      <ErrorBoundary silencioso>
       <React.Suspense fallback={null}>
       <ChefBotView 
         isOpen={isChatOpen} 
@@ -623,6 +627,7 @@ function App() {
         onNavigate={irA}
       />
       </React.Suspense>
+      </ErrorBoundary>
 
       {/* Floating ChefBot Toggle Button (Solo visible en escritorio) */}
       <div 
