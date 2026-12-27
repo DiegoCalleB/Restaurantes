@@ -21,3 +21,12 @@ const [currentUser, setCurrentUser] = useState({ username: 'EmilioGallego', role
 La app entra directa como ese admin, sin login real. Vale para enseñarla a una sola persona; antes de abrirla a nadie más hay que parametrizarlo (variable de entorno o, mejor, autenticación de Supabase con usuarios por restaurante).
 
 - **Decisión pendiente de Diego.**
+
+## 3. Incidente 2026-12-27: la app quedaba en blanco al cargar los datos
+
+La PR #15 dejó en `DashboardView.jsx` un cálculo que usaba `platosConReceta` antes de su declaración (TDZ): al terminar de cargar los datos, el render del Panel reventaba y, sin límite de error, la app entera quedaba en blanco. Arreglado en la PR #16 (bloque movido junto a su declaración + `ErrorBoundary` alrededor de las vistas).
+
+Lecciones que quedan:
+
+- **Verificar renderizando, no solo compilando:** un build en verde no caza un TDZ de render. Tras cada PR, abrir la app (básica y completa) con datos reales antes de darla por buena.
+- **El despliegue de Railway no siempre dispara solo:** tras mergear la PR #16, el webhook no creó despliegue y los despliegues manuales siguieron construyendo el commit anterior (9fbccda) durante un rato. Si producción no cambia de paquete tras un merge, comprobar el `commitHash` del último despliegue antes de tocar código.
