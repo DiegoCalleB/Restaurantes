@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { supabase } from './supabaseClient';
 import { deducirCategoriaPlato, normalizarCategoria } from './utils/categoriaService';
 import { obtenerImagenPlato, comprimirImagen } from './utils/imagenPlatoService';
+import { estadisticasPreciosDesdeAlbaranes, calcularLineasEscandallo, calcularMargen, calcularPvpRecomendado } from './utils/calculos';
 
 const DEFAULT_RESTAURANTES = [
   { id: '68d0128c-d047-48d4-8cbe-08fe151aa632', nombre: 'Mercado Tirso' },
@@ -250,69 +251,20 @@ export function useAppData() {
 
       // 3. Procesar Platos y Escandallos (Rentabilidad Viva y Alérgenos)
       if (platosData && escandallosData && ingrData) {
-        const preciosIngredientes = {};
-
-        // El precio "actual" de un ingrediente es el de su compra más
-        // reciente POR FECHA DEL ALBARÁN, no por orden de carga en la
-        // base de datos (creado_en): los albaranes antiguos cargados a
-        // posteriori (p. ej. una importación) quedaban como "actuales"
-        // y pisaban compras posteriores. Auditoría 2026-12-26: el
-        // solomillo salía a 27,63 € (albarán del 05/06, el caro) cuando
-        // la última compra, del 10/07, fue a 23,03 €.
-        const albsPorFecha = [...(albs || [])].sort((x, y) => {
-          const fx = x.fecha || '', fy = y.fecha || '';
-          if (fx !== fy) return fy.localeCompare(fx);
-          return (y.creado_en || '').localeCompare(x.creado_en || '');
-        });
-
-        albsPorFecha.forEach(a => {
-          (a.lineas_albaran || []).forEach(l => {
-            if (l.ingrediente_base_id && l.precio_unitario) {
-              if (!preciosIngredientes[l.ingrediente_base_id]) {
-                preciosIngredientes[l.ingrediente_base_id] = [];
-              }
-              preciosIngredientes[l.ingrediente_base_id].push({
-                precio: l.precio_unitario,
-                albaranId: a.id
-              });
-            }
-          });
-        });
-
-        const priceStats = {};
-        for (const [id, prices] of Object.entries(preciosIngredientes)) {
-          const currentEntry = prices[0];
-          const previousEntry = prices.length > 1 ? prices[1] : currentEntry;
-          
-          const current = currentEntry.precio;
-          const previous = previousEntry.precio;
-          const percentChange = previous > 0 ? ((current - previous) / previous) * 100 : 0;
-          const isAlert = percentChange > 5.0;
-
-          priceStats[id] = {
-            current,
-            previous,
-            percentChange,
-            isAlert,
-            albaranId: currentEntry.albaranId
-          };
-        }
+        // Precio actual de cada ingrediente (el de su compra más
+        // reciente POR FECHA de albarán, no por orden de carga) y
+        // sus estadísticas: la lógica vive en utils/calculos.js,
+        // como funciones puras con tests, porque es dinero.
+        const priceStats = estadisticasPreciosDesdeAlbaranes(albs || []);
 
         const platosCompletos = platosData.map(plato => {
           const receta = escandallosData.filter(e => e.plato_id === plato.id);
-          
-          let costeTotal = 0;
-          let hasPriceRise = false;
+
+          const { lineas, costeTotal, hasPriceRise } = calcularLineasEscandallo(receta, priceStats);
           const alergenosSet = new Set();
 
-          const ingredientesDetalle = receta.map(e => {
-            const ingBase = e.ingredientes_base || {};
-            const stats = priceStats[e.ingrediente_id] || { current: ingBase.precio_estimado || 0, isAlert: false, percentChange: 0 };
-            const precioKg = stats.current; 
-            const costeLinea = precioKg * e.cantidad;
-            costeTotal += costeLinea;
-            
-            if (stats.isAlert) hasPriceRise = true;
+          const ingredientesDetalle = lineas.map(l => {
+            const ingBase = l.ingBase || {};
 
             // Colectar alérgenos (si están en BD o deducidos por nombre)
             let listAlerg = Array.isArray(ingBase.alergenos) ? ingBase.alergenos : (ingBase.alergenos ? JSON.parse(ingBase.alergenos) : []);
@@ -321,23 +273,11 @@ export function useAppData() {
             }
             listAlerg.forEach(a => alergenosSet.add(a));
 
-            return {
-              nombre: ingBase.nombre || 'Desconocido',
-              ingredienteId: e.ingrediente_id,
-              // Fiabilidad (Fase 2): tiene precio real si la regla de la
-              // app le da un precio > 0 (línea de albarán enlazada más
-              // reciente o, en su defecto, precio_estimado > 0, que es
-              // justo lo que refleja stats.current).
-              tienePrecio: precioKg > 0,
-              cantidad: e.cantidad,
-              unidad: ingBase.unidad_medida || 'u',
-              precioReferencia: precioKg,
-              coste: costeLinea,
-              alergenos: listAlerg,
-              isAlert: stats.isAlert,
-              percentChange: stats.percentChange,
-              albaranId: stats.albaranId
-            };
+            // tienePrecio viene de calcularLineasEscandallo (precio
+            // real > 0 con la regla de la app). Se retira ingBase,
+            // que solo era apoyo interno para los alérgenos.
+            const { ingBase: _ingBase, ...detalle } = l;
+            return { ...detalle, alergenos: listAlerg };
           });
 
           // Deducir también alérgenos por el propio nombre del plato si no hay escandallo completo aún
@@ -345,11 +285,8 @@ export function useAppData() {
           alergenosPorNombre.forEach(a => alergenosSet.add(a));
 
           const precioVenta = parseFloat(plato.precio_venta) || 0;
-          const margenEuros = precioVenta - costeTotal;
-          const margenPct = precioVenta > 0 ? (margenEuros / precioVenta) * 100 : 0;
-
-          // PVP Recomendado para mantener un 70% de margen bruto (coste de materia prima = 30%)
-          const pvpRecomendado = costeTotal > 0 ? Math.ceil((costeTotal / 0.30) * 2) / 2 : precioVenta; // Redondeado a los 50 céntimos más cercanos
+          const { margenEuros, margenPct, hasAlert } = calcularMargen(costeTotal, precioVenta);
+          const pvpRecomendado = calcularPvpRecomendado(costeTotal, precioVenta);
 
           return {
             id: plato.id,
@@ -372,7 +309,7 @@ export function useAppData() {
             margenPct: margenPct,
             // Alerta de MARGEN: solo food cost alto (margen < 65 % con coste real).
             // La subida de precio de un ingrediente es una señal distinta (hasPriceRise).
-            hasAlert: costeTotal > 0 && margenPct < 65.0,
+            hasAlert: hasAlert,
             hasPriceRise: hasPriceRise,
             alergenos: Array.from(alergenosSet),
             ingredientes: ingredientesDetalle
