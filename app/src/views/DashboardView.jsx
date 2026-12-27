@@ -50,18 +50,12 @@ export default function DashboardView({
 
   // Carta & Escandallos
   const platosConEscandallo = platosData.filter(p => p.coste > 0);
-  // MARGEN MEDIO DEL TITULAR: solo sobre platos con el coste COMPLETO
-  // (fiables, regla de la Fase 2). Meter en la media platos a los que
-  // les faltan precios — esos ingredientes cuentan como cero y el
-  // margen sale inflado (con los datos de hoy salía un 88,2 % que no
-  // es verdad) — sería engañar en el titular más visible de la app.
-  // La media honesta es la de los fiables, y la tarjeta dice cuántos
-  // son. Auditoría visual 2026-12-26.
-  const platosFiablesMedia = platosConReceta.filter(p => fiabilidadPlato(p).fiable);
-  const sumaMargenPct = platosFiablesMedia.reduce((s, p) => s + (p.margenPct || 0), 0);
-  const margenMedioPct = platosFiablesMedia.length > 0 ? (sumaMargenPct / platosFiablesMedia.length) : 0;
-  const platosFiablesEnRiesgo = platosFiablesMedia.filter(p => (p.margenPct || 0) < 65);
-  
+  // OJO: el margen medio del titular se calcula más abajo, junto a
+  // platosConReceta/platosFiables (de donde sale). Aquí arriba aún no
+  // existen: usarlos antes de su declaración revienta el render con
+  // «Cannot access before initialization» (pasó el 2026-12-27 y dejó
+  // la app en blanco).
+
   // Alerta de margen: solo food cost alto. hasAlert ya viene calculado así
   // desde useAppData (coste > 0 y margen < 65 %); la subida de precio de un
   // ingrediente es otra señal (hasPriceRise) y no cuenta como alerta de margen.
@@ -120,6 +114,19 @@ export default function DashboardView({
   // distintos que quedan sin precio.
   const platosConReceta = platosData.filter(p => (p.ingredientes || []).length > 0);
   const platosFiables = platosConReceta.filter(p => fiabilidadPlato(p).fiable);
+  // MARGEN MEDIO DEL TITULAR: solo sobre platos con el coste COMPLETO
+  // (fiables, regla de la Fase 2). Meter en la media platos a los que
+  // les faltan precios — esos ingredientes cuentan como cero y el
+  // margen sale inflado (con los datos de hoy salía un 88,2 % que no
+  // es verdad) — sería engañar en el titular más visible de la app.
+  // La media honesta es la de los fiables, y la tarjeta dice cuántos
+  // son. Auditoría visual 2026-12-26. Este bloque va AQUÍ, después de
+  // declarar platosConReceta y platosFiables: moverlo arriba revienta
+  // el render (TDZ) y deja la app en blanco.
+  const platosFiablesMedia = platosFiables;
+  const sumaMargenPct = platosFiablesMedia.reduce((s, p) => s + (p.margenPct || 0), 0);
+  const margenMedioPct = platosFiablesMedia.length > 0 ? (sumaMargenPct / platosFiablesMedia.length) : 0;
+  const platosFiablesEnRiesgo = platosFiablesMedia.filter(p => (p.margenPct || 0) < 65);
   const ingredientesSinPrecio = new Set();
   platosData.forEach(p => (p.ingredientes || []).forEach(i => {
     if (!i.tienePrecio && i.ingredienteId) ingredientesSinPrecio.add(i.ingredienteId);
