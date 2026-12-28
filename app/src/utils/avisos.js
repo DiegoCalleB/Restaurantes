@@ -17,6 +17,15 @@
 //   su margen saldría inflado y sería mentir.
 // - Precios por confirmar: UN aviso agregado con los platos a los que
 //   les falta algún precio y cuántos ingredientes distintos son.
+// - Posibles albaranes duplicados (2026-12-28): dos albaranes del
+//   MISMO proveedor, la MISMA fecha y el MISMO importe total (con
+//   importe real, mayor que cero) son sospechosos de ser el mismo
+//   papel subido dos veces. Refuerzos que se enseñan cuando están:
+//   que las líneas coincidan (mismos productos, cantidades y precios)
+//   y que los números solo difieran en un dígito (el error típico al
+//   leer el número: un 3 leído como un 8). Solo se DETECTA y se
+//   enseña el par lado a lado: borrar es decisión de la persona y
+//   esta función no toca ningún dato.
 // - Compras habituales que no han entrado (punto 8 del plan de acción
 //   2026-12-26, por la vía del histórico): para cada producto comprado
 //   en 3 o más fechas distintas, el ritmo es la MEDIANA de los días
@@ -116,6 +125,81 @@ export function calcularComprasHabituales(albaranes = [], hoy = new Date()) {
   return vencidas;
 }
 
+// Dos números de albarán «parecidos»: misma longitud y un solo
+// carácter distinto (382612 frente a 882612). Es el refuerzo clásico
+// del duplicado por error de lectura del número.
+export function numerosParecidos(n1, n2) {
+  const a = String(n1 ?? '').trim();
+  const b = String(n2 ?? '').trim();
+  if (!a || !b || a === b || a.length !== b.length) return false;
+  let distintos = 0;
+  for (let i = 0; i < a.length; i++) {
+    if (a[i] !== b[i]) distintos++;
+    if (distintos > 1) return false;
+  }
+  return distintos === 1;
+}
+
+// La firma de las líneas de un albarán: productos con su cantidad y
+// su precio, sin importar el orden en que vengan escritos.
+function firmaLineas(a) {
+  return (a.items || [])
+    .map(it => `${(it.producto || '').toLowerCase().trim()}|${parseFloat(it.cantidad) || 0}|${Math.round((parseFloat(it.precioUnit) || 0) * 100)}`)
+    .sort()
+    .join(';;');
+}
+
+export function lineasCoinciden(a, b) {
+  const fa = firmaLineas(a);
+  return fa !== '' && fa === firmaLineas(b);
+}
+
+export function calcularDuplicados(albaranes = []) {
+  const grupos = {};
+  albaranes.forEach(a => {
+    const importe = Math.round((parseFloat(a.importe) || 0) * 100);
+    if (!(importe > 0)) return; // sin importe real no hay señal: no se acusa con un 0
+    const fecha = parseFechaAlbaran(a.fecha);
+    if (!fecha) return;
+    const clave = `${(a.proveedor || '').toLowerCase().trim()}|${fecha.toISOString().slice(0, 10)}|${importe}`;
+    if (!grupos[clave]) grupos[clave] = [];
+    grupos[clave].push(a);
+  });
+
+  const pares = [];
+  Object.values(grupos).forEach(grupo => {
+    // El mismo registro repetido en la lista (mismo id) no es un
+    // duplicado: tienen que ser dos albaranes distintos.
+    const unicos = [];
+    const ids = new Set();
+    grupo.forEach(a => {
+      if (ids.has(a.id)) return;
+      ids.add(a.id);
+      unicos.push(a);
+    });
+    for (let i = 0; i < unicos.length; i++) {
+      for (let j = i + 1; j < unicos.length; j++) {
+        const a = unicos[i];
+        const b = unicos[j];
+        pares.push({
+          a: { id: a.id, numero: a.numero, proveedor: a.proveedor, fecha: a.fecha, importe: parseFloat(a.importe) || 0, items: a.items || [] },
+          b: { id: b.id, numero: b.numero, proveedor: b.proveedor, fecha: b.fecha, importe: parseFloat(b.importe) || 0, items: b.items || [] },
+          importe: parseFloat(a.importe) || 0,
+          lineasCoinciden: lineasCoinciden(a, b),
+          numerosParecidos: numerosParecidos(a.numero, b.numero)
+        });
+      }
+    }
+  });
+  // Primero los que más pruebas juntan (líneas idénticas y número
+  // casi igual), y a igual prueba, los de más importe.
+  pares.sort((x, y) =>
+    ((y.lineasCoinciden ? 1 : 0) + (y.numerosParecidos ? 1 : 0)) - ((x.lineasCoinciden ? 1 : 0) + (x.numerosParecidos ? 1 : 0))
+    || y.importe - x.importe
+  );
+  return pares;
+}
+
 export function calcularAvisos(albaranes = [], platos = []) {
   // --- Sobreprecios ---
   const preciosPorProducto = {};
@@ -177,6 +261,9 @@ export function calcularAvisos(albaranes = [], platos = []) {
   // --- Compras habituales que no han entrado ---
   const comprasVencidas = calcularComprasHabituales(albaranes);
 
+  // --- Posibles albaranes duplicados ---
+  const duplicados = calcularDuplicados(albaranes);
+
   // --- Resumen del periodo cargado ---
   const gastoTotal = albaranes.reduce((s, a) => s + (parseFloat(a.importe) || 0), 0);
 
@@ -218,11 +305,12 @@ export function calcularAvisos(albaranes = [], platos = []) {
     };
   }
 
-  const numAvisos = sobreprecios.length + noRentan.length + comprasVencidas.length + (platosSinFiabilidad.length > 0 ? 1 : 0);
+  const numAvisos = sobreprecios.length + noRentan.length + comprasVencidas.length + duplicados.length + (platosSinFiabilidad.length > 0 ? 1 : 0);
 
   return {
     sobreprecios,
     comprasVencidas,
+    duplicados,
     sobrecosteTotal,
     noRentan,
     preciosPendientes: {
@@ -262,6 +350,10 @@ export function textoResumen(avisos) {
     lineas.push(`Pagado de más en sobreprecios: ${fmtEur(avisos.sobrecosteTotal)} € en ${avisos.sobreprecios.length} compras.`);
   } else {
     lineas.push('Sin sobreprecios que reclamar.');
+  }
+  if ((avisos.duplicados || []).length > 0) {
+    const d = avisos.duplicados[0];
+    lineas.push(`Posible albarán duplicado: el ${d.a.numero} y el ${d.b.numero} de ${d.a.proveedor}, del ${d.a.fecha}, por ${fmtEur(d.importe)} € cada uno. Si es el mismo subido dos veces, ese importe está contado de más.`);
   }
   if ((avisos.comprasVencidas || []).length > 0) {
     const top = avisos.comprasVencidas[0];
