@@ -1,5 +1,5 @@
 import React, { useMemo } from 'react';
-import { AlertTriangle, ArrowRight, BellRing, CalendarClock, CheckCircle2, MessageCircle, PiggyBank, ShieldAlert, TrendingDown } from 'lucide-react';
+import { AlertTriangle, ArrowRight, BellRing, CalendarClock, CheckCircle2, Copy, MessageCircle, PiggyBank, ShieldAlert, TrendingDown } from 'lucide-react';
 import { calcularAvisos, fmtCantidad, fmtEur, textoReclamacion, textoResumen, urlWhatsApp, UMBRAL_MARGEN_MINIMO } from '../utils/avisos';
 
 // Avisos (Fase 4 del PLAN-PERFECTO, en su versión honesta de hoy):
@@ -11,7 +11,7 @@ import { calcularAvisos, fmtCantidad, fmtEur, textoReclamacion, textoResumen, ur
 // solo y nada se escribe en la base de datos.
 export default function AvisosView({ albaranesData = [], platosData = [], setView, setSelectedId, setSelectedPlatoId }) {
   const avisos = useMemo(() => calcularAvisos(albaranesData, platosData), [albaranesData, platosData]);
-  const { sobreprecios, comprasVencidas, noRentan, preciosPendientes, recomendacion } = avisos;
+  const { sobreprecios, comprasVencidas, duplicados, noRentan, preciosPendientes, recomendacion } = avisos;
 
   const tarjeta = {
     background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 16,
@@ -175,6 +175,80 @@ export default function AvisosView({ albaranesData = [], platosData = [], setVie
         <div style={{ fontSize: 12.5, color: 'var(--textSoft)', marginTop: 10, lineHeight: 1.5 }}>
           El criterio, sin letra pequeña: productos comprados en 3 o más fechas distintas cuyo tiempo
           desde la última compra supera vez y media su ritmo habitual (la mediana de días entre compras).
+        </div>
+      </section>
+
+      {/* POSIBLES ALBARANES DUPLICADOS: mismo proveedor, misma fecha y
+          mismo importe. Solo se detecta y se enseña el par lado a
+          lado; borrar es decisión de la persona y aquí no se borra
+          nada. Si es el mismo papel dos veces, el gasto total de la
+          app está inflado justo en ese importe. */}
+      <section>
+        <div style={tituloSeccion}>Posibles albaranes duplicados</div>
+        {duplicados.length === 0 ? (
+          <div style={sinAvisos}>
+            <CheckCircle2 size={18} style={{ color: 'var(--success)', flexShrink: 0 }} />
+            Sin posibles duplicados: ningún proveedor tiene dos albaranes con la misma fecha y el mismo importe.
+          </div>
+        ) : (
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+            {duplicados.map((d, idx) => (
+              <div key={`${d.a.id}-${d.b.id}-${idx}`} style={{ ...tarjeta, border: '1px solid rgba(217, 119, 6, 0.45)' }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 12, flexWrap: 'wrap' }}>
+                  <div style={{ minWidth: 0 }}>
+                    <div style={{ fontSize: 16.5, fontWeight: 900, lineHeight: 1.3, display: 'flex', alignItems: 'center', gap: 8 }}>
+                      <Copy size={18} style={{ color: 'var(--warning, #d97706)', flexShrink: 0 }} />
+                      {d.a.proveedor} · {d.a.fecha}
+                    </div>
+                    <div style={{ fontSize: 13, color: 'var(--textSoft)', marginTop: 3 }}>
+                      Dos albaranes con el mismo importe el mismo día. Si es el mismo subido dos veces,
+                      ese dinero está contado dos veces en tus totales.
+                    </div>
+                  </div>
+                  <div style={{ textAlign: 'right', flexShrink: 0 }}>
+                    <div style={{ fontSize: 20, fontWeight: 900, color: 'var(--danger)' }}>{fmtEur(d.importe)} €</div>
+                    <div style={{ fontSize: 11.5, fontWeight: 700, color: 'var(--textSoft)' }}>EN CADA UNO DE LOS DOS</div>
+                  </div>
+                </div>
+
+                <div style={{ display: 'flex', gap: 12, marginTop: 14, flexWrap: 'wrap' }}>
+                  {[d.a, d.b].map(alb => (
+                    <div key={alb.id} style={{ flex: '1 1 260px', minWidth: 0, background: 'var(--bg)', border: '1px solid var(--border)', borderRadius: 12, padding: '12px 14px' }}>
+                      <div style={{ fontSize: 15, fontWeight: 900 }}>Albarán {alb.numero}</div>
+                      <div style={{ fontSize: 13, color: 'var(--textSoft)', marginTop: 2 }}>{alb.fecha} · {fmtEur(alb.importe)} €</div>
+                      <div style={{ marginTop: 8, display: 'flex', flexDirection: 'column', gap: 3 }}>
+                        {(alb.items || []).map((it, i) => (
+                          <div key={i} style={{ fontSize: 13, color: 'var(--textSoft)', display: 'flex', justifyContent: 'space-between', gap: 10 }}>
+                            <span style={{ minWidth: 0 }}>{it.producto}</span>
+                            <span style={{ whiteSpace: 'nowrap' }}>{fmtCantidad(it.cantidad)} × {fmtEur(it.precioUnit)} €</span>
+                          </div>
+                        ))}
+                      </div>
+                      <button
+                        type="button"
+                        style={{ ...boton, marginTop: 12 }}
+                        onClick={() => { setSelectedId(alb.id); setView('detalle'); }}
+                      >
+                        Ver este albarán <ArrowRight size={15} />
+                      </button>
+                    </div>
+                  ))}
+                </div>
+
+                {(d.lineasCoinciden || d.numerosParecidos) && (
+                  <div style={{ fontSize: 13.5, lineHeight: 1.55, color: 'var(--textSoft)', marginTop: 12 }}>
+                    {d.lineasCoinciden && <>Las líneas coinciden una a una: mismos productos, cantidades y precios. </>}
+                    {d.numerosParecidos && <>Y los números solo difieren en un dígito ({d.a.numero} / {d.b.numero}), el error típico al leer el número de un papel. </>}
+                    Todo apunta a que es el mismo albarán contado dos veces.
+                  </div>
+                )}
+              </div>
+            ))}
+          </div>
+        )}
+        <div style={{ fontSize: 12.5, color: 'var(--textSoft)', marginTop: 10, lineHeight: 1.5 }}>
+          La app solo lo señala, no borra nada: si al mirarlos ves que es el mismo papel, el borrado
+          lo decides tú. El criterio, sin letra pequeña: mismo proveedor, misma fecha y mismo importe total.
         </div>
       </section>
 

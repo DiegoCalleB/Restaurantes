@@ -149,6 +149,33 @@ export const ALBARANES_PASTA_CURRY = [
   ])
 ];
 
+// ---------------------------------------------------------------------
+// El par casi seguro duplicado de La Marea, tal como lo entrega
+// useAppData a las vistas (verificado contra la base de datos el
+// 2026-12-28): mismo proveedor, misma fecha (18/5/2026), mismo
+// importe (102,54 €) y líneas idénticas al céntimo. Los números solo
+// difieren en un dígito: 382612 frente a 882612 (un 3 leído como un 8
+// al subir el mismo papel dos veces, con 11 minutos de diferencia).
+// ---------------------------------------------------------------------
+export const ALBARANES_DUPLICADOS_LA_MAREA = [
+  {
+    id: '844ac809-1b39-4cd5-a3c1-40843851c739', numero: '382612', fecha: '18/5/2026',
+    proveedor: 'PESCADOS Y MARISCOS LA MAREA', importe: 102.54,
+    items: [
+      { producto: 'Calamar', cantidad: 4.18, precioUnit: 14.96, flag: false, motivo: null },
+      { producto: 'Sardina ahumada', cantidad: 1.92, precioUnit: 20.84, flag: false, motivo: null }
+    ]
+  },
+  {
+    id: '05b407f3-8666-45e9-8ac6-157e6718e01a', numero: '882612', fecha: '18/5/2026',
+    proveedor: 'PESCADOS Y MARISCOS LA MAREA', importe: 102.54,
+    items: [
+      { producto: 'Calamar', cantidad: 4.18, precioUnit: 14.96, flag: false, motivo: null },
+      { producto: 'Sardina ahumada', cantidad: 1.92, precioUnit: 20.84, flag: false, motivo: null }
+    ]
+  }
+];
+
 // Receta real de la Hamburguesa Clásica tal como la deja la consulta
 // de Supabase (escandallo con el ingrediente base embebido). Coste
 // verificado tras la PR #14: 2,25 €, y el plato NO es fiable porque

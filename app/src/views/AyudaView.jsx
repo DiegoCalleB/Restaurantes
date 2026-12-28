@@ -109,12 +109,12 @@ export default function AyudaView({ setView, vistaDemo }) {
           del proveedor. La app no manda nada por su cuenta.
         </div>
         <div style={importa}>
-          <strong>Ojo con la subida.</strong> La pantalla «Subir Albarán» existe —foto con la cámara
-          o archivo, con vista previa para girarla si sale torcida— y está pensada para que el lector
-          automático saque proveedor, líneas e importes sin teclear nada. Pero seamos claros: ese
-          lector está <strong>pendiente de activación</strong> (falta una clave) y hoy fallaría. Los
-          albaranes que ves ya están cargados y comprobados; hasta que se active, no subas albaranes
-          nuevos esperando que se lean solos.
+          <strong>La subida, en directo.</strong> En «Subir Albarán» haces la foto con la cámara
+          o eliges un archivo, con vista previa para girarla si sale torcida, y el lector
+          automático saca proveedor, líneas e importes sin teclear nada. Funciona desde el
+          27 de diciembre de 2026. Dos consejos de la casa: foto nítida y papel lo más recto
+          posible, que se lee mucho mejor; y si una lectura falla, no se guarda nada y se
+          puede reintentar con otra foto, sin miedo a duplicar.
         </div>
         <button type="button" style={boton} onClick={() => ir('albaranes')}>
           Ir a Albaranes <ArrowRight size={15} />
@@ -317,13 +317,14 @@ export default function AyudaView({ setView, vistaDemo }) {
           <div>
             <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 15, fontWeight: 800, marginBottom: 5 }}>
               <UploadCloud size={16} style={{ color: 'var(--accent)', flexShrink: 0 }} />
-              ¿Qué falta por activar?
+              ¿El lector de albaranes funciona de verdad?
             </div>
             <div style={texto}>
-              El lector automático de albaranes: subir la foto y que la app saque sola proveedor,
-              líneas e importes. La pantalla está, pero falta una clave para encenderlo, y mientras
-              tanto la subida fallaría. Todo lo demás que has visto en esta guía funciona de verdad
-              con los datos cargados.
+              Sí. Subes la foto y la app saca sola proveedor, líneas e importes; está activo
+              desde el 27 de diciembre de 2026. Como cualquier lector, acierta más con la foto
+              nítida y el papel recto, y si una lectura sale mal no se guarda nada: se repite
+              la foto y listo. Todo lo demás que has visto en esta guía funciona igual con
+              los datos cargados.
             </div>
           </div>
         </div>

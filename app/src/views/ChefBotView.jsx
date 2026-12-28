@@ -468,7 +468,7 @@ export default function ChefBotView({ contextoDatos, selectedRestauranteId, isOp
       }]);
     } catch (error) {
       console.error("Error en ChefBot:", error);
-      setMessages(prev => [...prev, { role: 'model', text: 'No he podido responder ahora mismo: el asistente con IA aún no está activado en este despliegue. Prueba más adelante.' }]);
+      setMessages(prev => [...prev, { role: 'model', text: 'No he podido responder ahora mismo. Prueba otra vez en un momento.' }]);
     } finally {
       setLoading(false);
     }

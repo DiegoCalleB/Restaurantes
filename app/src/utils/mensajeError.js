@@ -9,8 +9,12 @@ export function mensajeHumanoError(error, contexto = 'lector') {
   // elija un restaurante antes de subir la carta): se dejan tal cual.
   if (texto.includes('selecciona un restaurante')) return crudo;
 
-  // El lector automático (Gemini) sin clave válida o sin activar:
-  // es el fallo esperado hasta que se configure la clave en el despliegue.
+  // Fallos del lector automático (Gemini): desde el 2026-12-27 la
+  // clave del despliegue es válida y el lector funciona, así que un
+  // fallo aquí es un fallo de lectura de ese archivo concreto (o un
+  // problema puntual del servicio), no una función «sin activar».
+  // El mensaje lo dice así: no se ha leído, no se ha guardado nada y
+  // se puede reintentar, sin códigos ni tecnicismos.
   if (
     texto.includes('api_key') ||
     texto.includes('api key') ||
@@ -21,15 +25,15 @@ export function mensajeHumanoError(error, contexto = 'lector') {
     texto.includes('.env')
   ) {
     if (contexto === 'ia') {
-      return 'Esta función usa inteligencia artificial y aún no está activada en este despliegue. Inténtalo de nuevo cuando esté activada.';
+      return 'La función de inteligencia artificial no ha respondido bien esta vez. Inténtalo de nuevo en un momento.';
     }
     if (contexto === 'carta') {
-      return 'El lector automático de cartas aún no está activado, así que no se ha podido leer el archivo y no se ha guardado nada. Inténtalo de nuevo cuando esté activado.';
+      return 'El lector automático no ha podido leer la carta esta vez y no se ha guardado nada. Prueba con una foto más nítida o inténtalo de nuevo en un momento.';
     }
     if (contexto === 'factura') {
-      return 'El lector automático de facturas aún no está activado, así que no se ha podido auditar el archivo y no se ha guardado nada. Inténtalo de nuevo cuando esté activado.';
+      return 'El lector automático no ha podido auditar la factura esta vez y no se ha guardado nada. Prueba con un archivo más nítido o inténtalo de nuevo en un momento.';
     }
-    return 'El lector automático de albaranes aún no está activado, así que no se ha podido leer el archivo y no se ha guardado nada. Inténtalo de nuevo cuando esté activado.';
+    return 'El lector automático no ha podido leer el albarán esta vez y no se ha guardado nada. Prueba con una foto más nítida o inténtalo de nuevo en un momento.';
   }
 
   // Fallos de red o de conexión con el servidor.
