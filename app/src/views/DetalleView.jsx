@@ -93,7 +93,7 @@ export default function DetalleView({ selectedId, setView, albaranesData = [], e
         </div>
       )}
 
-      <div className="split-2col" style={{ display: 'grid', gridTemplateColumns: '1fr 1.3fr', gap: 20, alignItems: 'start' }}>
+      <div className="split-2col split-detalle" style={{ display: 'grid', gridTemplateColumns: '0.8fr 1.45fr', gap: 20, alignItems: 'start' }}>
         {/* Document Scanner Preview */}
         <div className="sticky-mobile-off" style={{ background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 16, padding: 16, boxShadow: '0 1px 2px rgba(20,15,10,0.03)', minWidth: 0, maxWidth: '100%', overflow: 'hidden' }}>
           {selected.imagenUrl ? (
@@ -133,7 +133,7 @@ export default function DetalleView({ selectedId, setView, albaranesData = [], e
           <div style={{ background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 16, padding: 22, boxShadow: '0 1px 2px rgba(20,15,10,0.03)' }}>
             <div style={{ fontSize: 14.5, fontWeight: 800, marginBottom: 16 }}>Líneas de producto</div>
             <div className="scroll-x">
-            <div style={{ minWidth: 480 }}>
+            <div style={{ minWidth: 440 }}>
             <div style={{ display: 'grid', gridTemplateColumns: '2fr 0.7fr 0.9fr 0.9fr', fontSize: 11, fontWeight: 700, color: 'var(--textSoft)', textTransform: 'uppercase', padding: '0 4px 8px' }}>
               <div>Producto</div><div>Cant.</div><div>Precio ud.</div><div>Total</div>
             </div>
