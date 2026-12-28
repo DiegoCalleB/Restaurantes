@@ -267,6 +267,16 @@ a {
   .split-2col, .split-3col { grid-template-columns: 1fr !important; }
 }
 
+/* Detalle de albarán: la columna de datos lleva la tabla de líneas
+   (440px mínimos) y entre 901 y 1150px las dos columnas la dejaban a
+   ~312-470px, con la cabecera cortada («PRE…») aunque el marco del
+   portfolio ya es ancho. Ahí se apila en una columna, como en móvil,
+   y las dos columnas solo conviven desde 1151px, con la de datos
+   ensanchada (0.8fr/1.45fr en el JSX) para que la tabla quepa entera. */
+@media (max-width: 1150px) {
+  .split-detalle { grid-template-columns: 1fr !important; }
+}
+
 .split-2col-flex {
   min-width: 0;
 }
