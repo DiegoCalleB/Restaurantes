@@ -39,11 +39,12 @@ const LoginView = ({ onLogin }) => {
         border: '1px solid var(--border)'
       }}>
         <div style={{ textAlign: 'center', marginBottom: '30px' }}>
-          <div style={{ fontSize: '32px', fontWeight: 900, letterSpacing: '-1px', color: 'var(--accent)', fontFamily: 'serif' }}>
-            silvestre
+          <img src="/logo-emblema.svg" alt="Silvestre" width="84" height="84" style={{ borderRadius: '20px', display: 'block', margin: '0 auto 14px' }} />
+          <div style={{ fontSize: '30px', fontWeight: 700, letterSpacing: '0.06em', color: 'var(--text)', fontFamily: 'serif' }}>
+            SILVESTRE
           </div>
-          <div style={{ fontSize: '12px', color: 'var(--textSoft)', fontWeight: 700, letterSpacing: '0.15em', textTransform: 'uppercase', marginTop: '-2px' }}>
-            VINOS Y COMIDAS
+          <div style={{ fontSize: '11px', color: 'var(--textSoft)', fontWeight: 700, letterSpacing: '0.15em', textTransform: 'uppercase', marginTop: '2px' }}>
+            COCINA DE TEMPORADA
           </div>
           <div style={{ marginTop: '20px', fontSize: '18px', fontWeight: '600' }}>
             Iniciar Sesión

@@ -345,9 +345,10 @@ function App() {
       {/* SIDEBAR */}
       <aside className={`sidebar ${isMobileMenuOpen ? 'open' : ''}`}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 11, padding: '4px 8px 16px' }}>
+          <img src="/logo-emblema.svg" alt="Silvestre" width="46" height="46" style={{ borderRadius: 12, flexShrink: 0 }} />
           <div>
-            <div style={{ fontSize: 24, fontWeight: 900, letterSpacing: '-1px', color: 'var(--accent)', fontFamily: 'serif' }}>silvestre</div>
-            <div style={{ fontSize: 10, color: 'var(--sidebarSoft)', fontWeight: 700, letterSpacing: '0.15em', textTransform: 'uppercase', marginTop: -2 }}>VINOS Y COMIDAS</div>
+            <div style={{ fontSize: 20, fontWeight: 700, letterSpacing: '0.07em', color: '#F2ECDC', fontFamily: 'serif' }}>SILVESTRE</div>
+            <div style={{ fontSize: 9, color: 'var(--sidebarSoft)', fontWeight: 700, letterSpacing: '0.14em', textTransform: 'uppercase', marginTop: 2 }}>COCINA DE TEMPORADA</div>
           </div>
         </div>
 
@@ -568,9 +569,12 @@ function App() {
 
         {/* Dynamic View Rendering */}
         {loading ? (
-           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', height: '50vh', flexDirection: 'column', color: 'var(--textSoft)', gap: 10 }}>
-              <Loader2 size={32} style={{ animation: 'spin 1s linear infinite' }} />
-              <div>Cargando tus datos…</div>
+           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', height: '50vh', flexDirection: 'column', color: 'var(--textSoft)', gap: 14 }}>
+              <img src="/logo-emblema.svg" alt="Silvestre" width="84" height="84" style={{ borderRadius: 20 }} />
+              <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+                <Loader2 size={20} style={{ animation: 'spin 1s linear infinite' }} />
+                <div>Cargando tus datos…</div>
+              </div>
            </div>
         ) : errorMsg ? (
            <div style={{ padding: 20, background: 'rgba(239, 68, 68, 0.1)', color: '#ef4444', borderRadius: 12, border: '1px solid rgba(239, 68, 68, 0.3)', margin: '20px 0' }}>
