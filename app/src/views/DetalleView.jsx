@@ -134,11 +134,11 @@ export default function DetalleView({ selectedId, setView, albaranesData = [], e
             </div>
           </div>
 
-          <div style={{ background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 16, padding: 22, boxShadow: '0 1px 2px rgba(20,15,10,0.03)' }}>
+          <div className="card-lineas" style={{ background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 16, padding: 22, boxShadow: '0 1px 2px rgba(20,15,10,0.03)' }}>
             <div style={{ fontSize: 14.5, fontWeight: 800, marginBottom: 16 }}>Líneas de producto</div>
             <div className="scroll-x">
             <div className="tabla-lineas">
-            <div className="tabla-lineas-grid" style={{ fontSize: 11, fontWeight: 700, color: 'var(--textSoft)', textTransform: 'uppercase', padding: '0 4px 8px' }}>
+            <div className="tabla-lineas-grid tabla-lineas-cabecera" style={{ fontSize: 11, fontWeight: 700, color: 'var(--textSoft)', textTransform: 'uppercase', padding: '0 4px 8px' }}>
               <div>Producto</div><div>Cant.</div><div>Precio ud.</div><div>Total</div>
             </div>
             
@@ -148,7 +148,7 @@ export default function DetalleView({ selectedId, setView, albaranesData = [], e
               const asignadoIng = ingredientesBase.find(ing => ing.id === asignadoId);
 
               return (
-                <div key={it.id || i} style={{ borderRadius: 10, background: it.flag ? 'var(--dangerSoft)' : 'transparent', marginBottom: 8, padding: '4px 8px', border: '1px solid var(--border)' }}>
+                <div key={it.id || i} className="fila-linea" style={{ borderRadius: 10, background: it.flag ? 'var(--dangerSoft)' : 'transparent', marginBottom: 8, padding: '4px 8px', border: '1px solid var(--border)' }}>
                   <div className="tabla-lineas-grid" style={{ padding: '8px 0', fontSize: 13.5, alignItems: 'center' }}>
                     <div style={{ fontWeight: 700, minWidth: 0, overflowWrap: 'break-word' }}>{it.producto}</div>
                     <div className="tabular-nums" style={{ whiteSpace: 'nowrap' }}>{it.cantidad ? fmtCant(it.cantidad) : '-'}</div>

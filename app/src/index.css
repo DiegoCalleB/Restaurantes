@@ -163,6 +163,7 @@ a {
 .app-layout {
   display: flex;
   height: 100vh;
+  height: 100dvh;
   flex-direction: row;
 }
 
@@ -1038,13 +1039,39 @@ select option {
    iframe del portfolio el ancho útil es menor que el del viewport y los
    440px fijos la volvían a sacar por la derecha; ahora las columnas se
    reparten el espacio que haya, el producto puede partirse en dos
-   líneas y los importes no se parten nunca. */
+   líneas y los importes no se parten nunca.
+   Endurecido tras la reapertura del 2026-12-29: en el navegador del
+   dispositivo (demo incrustada en el portfolio) el texto se renderiza
+   más grande que en un Chromium de escritorio (autosizado de texto) y
+   los mínimos de contenido de las columnas con nowrap volvían a empujar
+   la rejilla fuera de su tarjeta. Por eso TODAS las columnas llevan
+   minmax(0, …) — ninguna puede forzar el ancho — y en estrecho se
+   recortan fuente, huecos y rellenos para que las cuatro columnas
+   quepan enteras, sin scroll horizontal, incluso con el texto un
+   tercio más grande. La cabecera puede partirse en dos líneas. */
 .tabla-lineas { min-width: 0; }
 .tabla-lineas-grid {
   display: grid;
-  grid-template-columns: minmax(0, 2fr) 0.7fr 0.9fr 0.9fr;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 0.7fr) minmax(0, 0.9fr) minmax(0, 0.9fr);
   column-gap: 8px;
 }
+.tabla-lineas-grid > div { min-width: 0; }
 @media (max-width: 560px) {
-  .tabla-lineas-grid { grid-template-columns: minmax(0, 1.5fr) 0.6fr 0.9fr 0.9fr; font-size: 12.5px !important; }
+  .tabla-lineas-grid {
+    grid-template-columns: minmax(0, 1.5fr) minmax(0, 0.6fr) minmax(0, 0.95fr) minmax(0, 0.95fr);
+    column-gap: 6px;
+    font-size: 12px !important;
+  }
+  .tabla-lineas-cabecera {
+    font-size: 10.5px !important;
+    line-height: 1.25;
+    padding-left: 0 !important;
+    padding-right: 0 !important;
+  }
+  .card-lineas { padding: 16px 12px !important; }
+  .fila-linea { padding-left: 5px !important; padding-right: 5px !important; }
+  /* Colchón extra tras la navegación inferior fija en pantallas muy
+     estrechas/incrustadas: si el navegador se come parte del recorrido
+     de scroll, el final de la vista (el Total) sigue sin quedar tapado. */
+  .main-content { padding-bottom: 132px; }
 }
