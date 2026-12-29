@@ -302,7 +302,7 @@ export default function PromocionView({ restaurantes = [], selectedRestauranteId
   // Extraer asunto y cuerpo del pitch para la URL mailto:
   const getMailtoLink = () => {
     if (!selectedMedio || !selectedMedio.contacto) return '#';
-    let asunto = `Contacto RRPP - Propuesta para ${selectedMedio.nombre}`;
+    let asunto = `Propuesta de colaboración para ${selectedMedio.nombre}`;
     let cuerpo = pitchText;
 
     const lineas = pitchText.split('\n');
@@ -372,7 +372,7 @@ export default function PromocionView({ restaurantes = [], selectedRestauranteId
             </button>
           </div>
           <div style={{ fontSize: 12, fontWeight: 500, opacity: 0.95, marginTop: 8 }}>
-            Gestiona tus contactos de prensa, edita fichas, genera pitches con Gemini y envía emails directamente.
+            Gestiona tus contactos de prensa, edita fichas, genera propuestas con IA y envía emails directamente.
           </div>
         </div>
       </div>
@@ -756,14 +756,14 @@ export default function PromocionView({ restaurantes = [], selectedRestauranteId
                   }}
                 >
                   {generatingPitch ? <Loader2 size={14} style={{ animation: 'spin 1s linear infinite' }} /> : <Sparkles size={14} />} 
-                  {generatingPitch ? 'Redactando con Gemini...' : 'Redactar con Gemini IA'}
+                  {generatingPitch ? 'Redactando...' : 'Redactar con IA'}
                 </button>
               </div>
 
               <textarea
                 value={pitchText}
                 onChange={(e) => setPitchText(e.target.value)}
-                placeholder="Escribe el mensaje o pulsa 'Redactar con Gemini IA' para generar una propuesta personalizada..."
+                placeholder="Escribe el mensaje o pulsa 'Redactar con IA' para generar una propuesta personalizada..."
                 style={{
                   width: '100%', height: 230, padding: 16, borderRadius: 12,
                   border: '1px solid var(--border)', background: 'var(--bg)', color: 'var(--text)',

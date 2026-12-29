@@ -178,7 +178,7 @@ export async function guardarAlbaranExtraido(extractedData, imageUrl = null) {
             // Si el precio actual es un 10% mayor que la media histórica, marcamos incidencia
             if (pUnit > avgPrice * 1.10) {
               flag_incidencia = true;
-              motivo_incidencia = `Sobreprecio detectado: €${pUnit.toFixed(2)} (Media: €${avgPrice.toFixed(2)})`;
+              motivo_incidencia = `Sobreprecio detectado: ${pUnit.toFixed(2).replace('.', ',')} € (Media: ${avgPrice.toFixed(2).replace('.', ',')} €)`;
               tieneIncidenciaGlobal = true;
             }
           }

@@ -461,7 +461,7 @@ Responde ÚNICAMENTE con un JSON válido estructurado así:
             }}
           >
             {loading ? <Loader2 size={18} style={{ animation: 'spin 1s linear infinite' }} /> : <Sparkles size={18} />}
-            {loading ? 'Redactando con Gemini...' : 'Generar Publicación con IA'}
+            {loading ? 'Redactando...' : 'Generar Publicación con IA'}
           </button>
         </div>
 
@@ -497,7 +497,7 @@ Responde ÚNICAMENTE con un JSON válido estructurado así:
               <div style={{ textAlign: 'center', padding: '60px 20px', color: 'var(--textSoft)' }}>
                 <Loader2 size={36} style={{ animation: 'spin 1s linear infinite', color: '#e1306c', marginBottom: 14 }} />
                 <div style={{ fontSize: 14, fontWeight: 700 }}>Diseñando contenido gastronómico...</div>
-                <div style={{ fontSize: 12, marginTop: 4 }}>Gemini 2.5 optimizando hooks y hashtags</div>
+                <div style={{ fontSize: 12, marginTop: 4 }}>Optimizando el gancho y los hashtags</div>
               </div>
             )}
 
