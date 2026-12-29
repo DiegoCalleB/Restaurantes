@@ -3,9 +3,8 @@ import { ArrowRight, BellRing, BookOpen, ChefHat, FileText, HelpCircle, LayoutDa
 
 // Ayuda: la guía rápida de la app, dentro de la app. Es solo texto y
 // botones de navegación: no lee ni escribe datos. Los nombres de
-// pantallas y botones que se citan son los reales de la app, y lo que
-// todavía no funciona (el lector automático de albaranes) se dice tal
-// cual, sin vender humo.
+// pantallas y botones que se citan son los reales de la app, y las
+// limitaciones se dicen tal cual, sin vender humo.
 export default function AyudaView({ setView, vistaDemo }) {
   const tarjeta = {
     background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 16,
@@ -47,10 +46,17 @@ export default function AyudaView({ setView, vistaDemo }) {
         </div>
         <div style={{ ...texto, marginTop: 10 }}>
           Se entra con el enlace y ya está, sin contraseñas ni instalaciones. La primera vez
-          puede tardar unos segundos en despertar, es normal. Arriba tienes el selector de{' '}
+          puede tardar unos segundos en cargar, es normal. Arriba tienes el selector de{' '}
           <strong style={{ color: 'var(--text)' }}>Local</strong> (quédate en el tuyo) y un botón
           de sol y luna para el modo claro u oscuro. En el móvil, la barra de abajo te lleva a lo
           de cada día, y con <strong style={{ color: 'var(--text)' }}>«Más»</strong> se abre el menú completo.
+        </div>
+        <div style={importa}>
+          <strong>Los datos que ves cargados.</strong> La carta y los precios de venta son los
+          reales del restaurante. Los albaranes, los proveedores y las compras son datos de
+          ejemplo, cargados para enseñar cómo trabaja la app: los sobreprecios y los avisos
+          salen de esas compras de ejemplo. Con los albaranes reales de cada semana, todo se
+          calcula igual, pero con las cifras de verdad.
         </div>
         <div style={importa}>
           <strong>Las dos vistas.</strong> La app tiene una vista <strong>Básica</strong> —el núcleo
@@ -111,8 +117,8 @@ export default function AyudaView({ setView, vistaDemo }) {
         <div style={importa}>
           <strong>La subida, en directo.</strong> En «Subir Albarán» haces la foto con la cámara
           o eliges un archivo, con vista previa para girarla si sale torcida, y el lector
-          automático saca proveedor, líneas e importes sin teclear nada. Funciona desde el
-          27 de diciembre de 2026. Dos consejos de la casa: foto nítida y papel lo más recto
+          automático saca proveedor, líneas e importes sin teclear nada. Dos consejos de
+          la casa: foto nítida y papel lo más recto
           posible, que se lee mucho mejor; y si una lectura falla, no se guarda nada y se
           puede reintentar con otra foto, sin miedo a duplicar.
         </div>
@@ -251,10 +257,10 @@ export default function AyudaView({ setView, vistaDemo }) {
         <div style={{ ...texto, display: 'flex', flexDirection: 'column', gap: 8 }}>
           <span><strong style={{ color: 'var(--text)' }}>Carta Digital &amp; QR:</strong> genera el QR de tu carta para las mesas y te deja ver cómo la verán los clientes.</span>
           <span><strong style={{ color: 'var(--text)' }}>Carta de Alérgenos UE:</strong> las fichas de alérgenos de tus platos, como pide el Reglamento UE 1169/2011.</span>
-          <span><strong style={{ color: 'var(--text)' }}>Pedidos 1-Click:</strong> pedidos sugeridos según el stock mínimo de cada ingrediente, para enviarlos por WhatsApp.</span>
-          <span><strong style={{ color: 'var(--text)' }}>Caza-Trampas Facturas:</strong> cruza la factura mensual del proveedor con los albaranes que ya validaste, por si te cobran algo que no entró.</span>
+          <span><strong style={{ color: 'var(--text)' }}>Pedidos sugeridos:</strong> lo que está a punto de acabarse según el stock mínimo de cada ingrediente, listo para pedir por WhatsApp.</span>
+          <span><strong style={{ color: 'var(--text)' }}>Conciliación de facturas:</strong> cruza la factura mensual del proveedor con los albaranes recibidos, por si te cobran algo que no entró.</span>
           <span><strong style={{ color: 'var(--text)' }}>ChefBot:</strong> un asistente de chat —botón flotante en el ordenador, pestaña central en el móvil— al que le preguntas por tus datos.</span>
-          <span><strong style={{ color: 'var(--text)' }}>Marketing &amp; RRPP:</strong> ayuda para textos de Instagram y para contactar con prensa, generados con IA.</span>
+          <span><strong style={{ color: 'var(--text)' }}>Marketing e Instagram y Prensa y medios:</strong> ayuda para textos de Instagram y para contactar con prensa, generados con IA.</span>
         </div>
         <div style={importa}>
           Todo esto es guarnición. El corazón es lo de arriba: albaranes, escandallos, precios y avisos.
@@ -320,8 +326,8 @@ export default function AyudaView({ setView, vistaDemo }) {
               ¿El lector de albaranes funciona de verdad?
             </div>
             <div style={texto}>
-              Sí. Subes la foto y la app saca sola proveedor, líneas e importes; está activo
-              desde el 27 de diciembre de 2026. Como cualquier lector, acierta más con la foto
+              Sí. Subes la foto y la app saca sola proveedor, líneas e importes. Como
+              cualquier lector, acierta más con la foto
               nítida y el papel recto, y si una lectura sale mal no se guarda nada: se repite
               la foto y listo. Todo lo demás que has visto en esta guía funciona igual con
               los datos cargados.

@@ -38,11 +38,11 @@ export function calcularCierreCaja({ ventasBrutas = 0, platos = [] }) {
   // Síntesis de ChefBot / IA
   let insight = '';
   if (margenPct >= 72) {
-    insight = `🔥 ¡Jornada altamente rentable! Has generado ${margenEuros.toLocaleString('es-ES', { minimumFractionDigits: 2 })}€ de margen limpio con un excelente Food Cost del ${foodCostPctMedio}%.`;
+    insight = `Día de margen alto: has generado ${margenEuros.toLocaleString('es-ES', { minimumFractionDigits: 2 })} € de margen limpio, con un coste de materia prima del ${String(foodCostPctMedio).replace('.', ',')} %.`;
   } else if (margenPct >= 65) {
-    insight = `✅ Buen cierre de caja. Tu margen bruto estimado es de ${margenEuros.toLocaleString('es-ES', { minimumFractionDigits: 2 })}€ (${margenPct}% de margen sobre ventas).`;
+    insight = `Buen cierre de caja. Tu margen bruto estimado es de ${margenEuros.toLocaleString('es-ES', { minimumFractionDigits: 2 })} € (un ${String(margenPct).replace('.', ',')} % de margen sobre ventas).`;
   } else {
-    insight = `⚠️ Cierre con presión sobre margen (${margenPct}%). Considera revisar las recetas de mayor venta para optimizar escandallos.`;
+    insight = `Cierre justo de margen (${String(margenPct).replace('.', ',')} %). Revisa los escandallos de los platos que más vendes: ahí es donde más se nota.`;
   }
 
   return {

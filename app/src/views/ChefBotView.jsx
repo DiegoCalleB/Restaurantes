@@ -59,7 +59,7 @@ function ActionScoutCard({ action, onNavigate }) {
     <div style={{ marginTop: 12, padding: 14, borderRadius: 14, background: 'var(--surface)', border: '1px solid var(--border)' }}>
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 8 }}>
         <span style={{ fontSize: 12, fontWeight: 800, color: 'var(--accent)', display: 'flex', alignItems: 'center', gap: 6 }}>
-          <Sparkles size={14} /> Agente Scout RRPP
+          <Sparkles size={14} /> Buscador de medios
         </span>
         <span style={{ 
           fontSize: 11, 
@@ -108,7 +108,7 @@ function ActionScoutCard({ action, onNavigate }) {
           onClick={() => onNavigate('promocion')}
           style={{ width: '100%', marginTop: 6, background: 'var(--accent)', color: '#fff', border: 'none', padding: '8px 14px', borderRadius: 10, fontSize: 12.5, fontWeight: 700, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6 }}
         >
-          <Megaphone size={14} /> Abrir Pestaña de Promoción y RRPP <ArrowRight size={14} />
+          <Megaphone size={14} /> Abrir Prensa y medios <ArrowRight size={14} />
         </button>
       )}
     </div>
@@ -296,7 +296,7 @@ function ActionMediosPropuestosCard({ action, selectedRestauranteId, onNavigate 
               onClick={() => onNavigate('promocion')}
               style={{ background: 'var(--accent)', color: '#fff', border: 'none', padding: '8px 14px', borderRadius: 10, fontSize: 12.5, fontWeight: 700, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6 }}
             >
-              <Megaphone size={14} /> Ver en Radar de Medios en Pestaña RRPP <ArrowRight size={14} />
+              <Megaphone size={14} /> Verlo en Prensa y medios <ArrowRight size={14} />
             </button>
           )}
         </div>
@@ -304,7 +304,7 @@ function ActionMediosPropuestosCard({ action, selectedRestauranteId, onNavigate 
 
       {status === 'discarded' && (
         <div style={{ fontSize: 12, color: 'var(--textSoft)', fontStyle: 'italic', padding: '4px 0' }}>
-          ❌ Has descartado esta propuesta. No se ha modificado la base de datos.
+          Has descartado esta propuesta. No se ha guardado ningún cambio.
         </div>
       )}
     </div>
@@ -359,13 +359,13 @@ function ActionPitchCard({ action, onNavigate }) {
       
       {status === 'applied' ? (
         <div style={{ fontSize: 12.5, color: 'var(--textSoft)', padding: '8px 0', display: 'flex', flexDirection: 'column', gap: 8 }}>
-          <div>El pitch para <b>{action.medioNombre}</b> ha sido aprobado y guardado en la base de datos de RRPP.</div>
+          <div>El pitch para <b>{action.medioNombre}</b> ha quedado aprobado y guardado.</div>
           {onNavigate && (
             <button
               onClick={() => onNavigate('promocion')}
               style={{ background: 'var(--accent)', color: '#fff', border: 'none', padding: '6px 12px', borderRadius: 8, fontSize: 12, fontWeight: 700, cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 6, alignSelf: 'flex-start' }}
             >
-              <Megaphone size={14} /> Ver en Pestaña RRPP <ArrowRight size={14} />
+              <Megaphone size={14} /> Ver en Prensa y medios <ArrowRight size={14} />
             </button>
           )}
         </div>
@@ -383,7 +383,7 @@ function ActionPitchCard({ action, onNavigate }) {
             style={{ width: '100%', background: 'var(--accent)', color: '#fff', border: 'none', padding: '8px 14px', borderRadius: 10, fontSize: 12.5, fontWeight: 700, cursor: saving ? 'not-allowed' : 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6 }}
           >
             {saving ? <Loader2 size={14} style={{ animation: 'spin 1s linear infinite' }} /> : <Check size={14} />} 
-            {saving ? 'Guardando en Supabase...' : 'Aprobar Pitch y Guardar en RRPP'}
+            {saving ? 'Guardando…' : 'Aprobar propuesta y guardar'}
           </button>
         </>
       )}
@@ -489,7 +489,7 @@ export default function ChefBotView({ contextoDatos, selectedRestauranteId, isOp
           <div>
             <h2 style={{ fontSize: 16, fontWeight: 900, margin: 0 }}>ChefBot</h2>
             <p style={{ margin: 0, color: 'var(--textSoft)', fontSize: 11, fontWeight: 500, display: 'flex', alignItems: 'center', gap: 4 }}>
-              <Sparkles size={12} color="var(--accent)" /> Virtual Manager & IA Conectada
+              <Sparkles size={12} color="var(--accent)" /> Asistente conectado a tus datos
             </p>
           </div>
         </div>

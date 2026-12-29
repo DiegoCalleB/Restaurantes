@@ -152,3 +152,23 @@ export function calcularPvpRecomendado(costeTotal, precioVenta) {
 export function esSugerenciaPvp(plato) {
   return (plato?.pvpRecomendado || 0) > (plato?.precioVenta || 0);
 }
+
+// ---------------------------------------------------------------------
+// Formato de cifras para enseñar en pantalla, unificado en toda la
+// app: euros con coma decimal y miles con punto («1.234,56», el
+// símbolo € lo añade cada vista detrás: «1.234,56 €»), cantidades con
+// coma y porcentajes con coma y espacio («75,5 %»). Antes cada vista
+// formateaba a su manera y convivían «€102.54», «€4.41» y «75.5%»
+// con el formato bueno de Avisos y Precios.
+// ---------------------------------------------------------------------
+export function fmtEur(n) {
+  return (parseFloat(n) || 0).toLocaleString('es-ES', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+}
+
+export function fmtNum(n, decimales = 2) {
+  return (parseFloat(n) || 0).toLocaleString('es-ES', { minimumFractionDigits: decimales, maximumFractionDigits: decimales });
+}
+
+export function fmtPct(n, decimales = 1) {
+  return `${(parseFloat(n) || 0).toLocaleString('es-ES', { minimumFractionDigits: decimales, maximumFractionDigits: decimales })} %`;
+}

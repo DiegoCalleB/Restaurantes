@@ -300,7 +300,7 @@ export function calcularAvisos(albaranes = [], platos = []) {
     const peor = noRentan[0];
     recomendacion = {
       tipo: 'plato',
-      texto: `Mira ${peor.nombre}: con el coste fiable sale a un margen del ${peor.margenPct.toFixed(1)} %, por debajo del ${UMBRAL_MARGEN_MINIMO} % mínimo. Subir el precio o ajustar la receta toca ahí.`,
+      texto: `Mira ${peor.nombre}: con el coste fiable sale a un margen del ${peor.margenPct.toLocaleString('es-ES', { minimumFractionDigits: 1, maximumFractionDigits: 1 })} %, por debajo del ${UMBRAL_MARGEN_MINIMO} % mínimo. Subir el precio o ajustar la receta toca ahí.`,
       aviso: peor
     };
   }

@@ -8,7 +8,7 @@ import {
 } from 'lucide-react';
 import { calcularCierreCaja } from '../utils/cierreCaja';
 import { fiabilidadPlato, textoFiabilidad } from '../utils/fiabilidad';
-import { esSugerenciaPvp } from '../utils/calculos';
+import { esSugerenciaPvp, fmtPct } from '../utils/calculos';
 
 export default function DashboardView({
   isAdmin,
@@ -250,7 +250,7 @@ export default function DashboardView({
                 En el albarán <strong style={{ color: 'var(--text)' }}>{mayorSubida.albaran.numero}</strong> de {mayorSubida.albaran.proveedor} pagaste{' '}
                 <strong style={{ color: 'var(--text)' }}>{fmtEur(mayorSubida.precioUnit)} €</strong> frente a una media de {fmtEur(mayorSubida.media)} €:
                 son <strong style={{ color: 'var(--danger)' }}>{fmtEur(mayorSubida.sobrecoste)} € de más</strong> solo en esa compra
-                ({mayorSubida.cantidad} unidades/kilos).
+                ({(parseFloat(mayorSubida.cantidad) || 0).toLocaleString('es-ES', { maximumFractionDigits: 2 })} unidades/kilos).
               </div>
               <button
                 type="button"
@@ -284,7 +284,7 @@ export default function DashboardView({
                           {textoFiabilidad(p)}
                         </span>
                       </span>
-                      <span style={{ fontSize: 13, fontWeight: 800, whiteSpace: 'nowrap' }}>{(p.margenPct || 0).toFixed(1)}%</span>
+                      <span style={{ fontSize: 13, fontWeight: 800, whiteSpace: 'nowrap' }}>{fmtPct((p.margenPct || 0))}</span>
                     </button>
                   ))}
                 </div>
@@ -373,7 +373,7 @@ export default function DashboardView({
           <div>
             <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
               <span style={{ fontSize: 18, fontWeight: 900, color: 'var(--hero-text)', letterSpacing: '-0.3px' }}>
-                Resumen Ejecutivo ChefBot IA
+                Resumen del día
               </span>
               <span style={{
                 background: 'rgba(245, 158, 11, 0.2)',
@@ -387,17 +387,17 @@ export default function DashboardView({
                 whiteSpace: 'nowrap',
                 flexShrink: 0
               }}>
-                En Vivo
+                Hoy
               </span>
             </div>
             <div style={{ fontSize: 13.5, color: 'var(--hero-subtext)', marginTop: 6, lineHeight: 1.4, fontWeight: 500 }}>
               {albaranesConIncidencia.length > 0 || platosEnRiesgo.length > 0 ? (
                 <>
-                  {albaranesConIncidencia.length > 0 && <span><AlertTriangle size={15} style={{ display: 'inline', color: 'var(--danger)', verticalAlign: '-2px' }} /> Detectadas <strong className="tabular-nums">{albaranesConIncidencia.length} discrepancias</strong> en facturas. </span>}
-                  {platosEnRiesgo.length > 0 && <span><ChefHat size={15} style={{ display: 'inline', color: 'var(--warning)', verticalAlign: '-2px' }} /> Hay <strong className="tabular-nums">{platosEnRiesgo.length} platos</strong> con margen vulnerable.</span>}
+                  {albaranesConIncidencia.length > 0 && <span><AlertTriangle size={15} style={{ display: 'inline', color: 'var(--danger)', verticalAlign: '-2px' }} /> Hay <strong className="tabular-nums">{albaranesConIncidencia.length} albaranes</strong> con alguna incidencia. </span>}
+                  {platosEnRiesgo.length > 0 && <span><ChefHat size={15} style={{ display: 'inline', color: 'var(--warning)', verticalAlign: '-2px' }} /> Hay <strong className="tabular-nums">{platosEnRiesgo.length} platos</strong> con el margen justo.</span>}
                 </>
               ) : (
-                <span><Sparkles size={15} style={{ display: 'inline', color: 'var(--accent)', verticalAlign: '-2px' }} /> <strong>Todo bajo control hoy.</strong> Compras sin sobrecostes y, en los platos con el coste completo, una rentabilidad media de <strong className="tabular-nums">{margenMedioPct.toFixed(1)}%</strong>.</span>
+                <span><Sparkles size={15} style={{ display: 'inline', color: 'var(--accent)', verticalAlign: '-2px' }} /> <strong>Todo bajo control hoy.</strong> Compras sin sobrecostes y, en los platos con el coste completo, una rentabilidad media de <strong className="tabular-nums">{fmtPct(margenMedioPct)}</strong>.</span>
               )}
             </div>
           </div>
@@ -426,8 +426,8 @@ export default function DashboardView({
         >
           <Camera size={24} />
           <div style={{ textAlign: 'left' }}>
-            <div>Digitalizar Albarán en 3s</div>
-            <div style={{ fontSize: 11, opacity: 0.9, fontWeight: 600 }}>Cámara o Foto con OCR IA</div>
+            <div>Subir un albarán</div>
+            <div style={{ fontSize: 11, opacity: 0.9, fontWeight: 600 }}>Hazle una foto y se lee solo</div>
           </div>
         </button>
       </div>
@@ -455,8 +455,8 @@ export default function DashboardView({
               <DollarSign size={22} />
             </div>
             <div>
-              <div style={{ fontSize: 16, fontWeight: 900, color: 'var(--widget-text)' }}>Calculadora Express de Cierre de Caja</div>
-              <div style={{ fontSize: 12, color: 'var(--widget-subtext)' }}>Calcula tu margen limpio y Food Cost estimado de hoy al instante</div>
+              <div style={{ fontSize: 16, fontWeight: 900, color: 'var(--widget-text)' }}>Cierre de caja de hoy</div>
+              <div style={{ fontSize: 12, color: 'var(--widget-subtext)' }}>Con las ventas del día: tu margen y lo que se va en materia prima</div>
             </div>
           </div>
 
@@ -484,18 +484,18 @@ export default function DashboardView({
             paddingTop: 12, borderTop: '1px solid var(--border)'
           }}>
             <div style={{ background: 'var(--widget-box-bg)', borderRadius: 12, padding: 14, border: '1px solid var(--border)' }}>
-              <div style={{ fontSize: 11, fontWeight: 700, color: 'var(--widget-subtext)', textTransform: 'uppercase', lineHeight: 1.35 }}>Ventas Brutas</div>
-              <div className="tabular-nums" style={{ fontSize: 20, fontWeight: 900, color: 'var(--text)', marginTop: 2 }}>€{cierreCalculado.ventasBrutas.toLocaleString('es-ES', { minimumFractionDigits: 2 })}</div>
+              <div style={{ fontSize: 11, fontWeight: 700, color: 'var(--widget-subtext)', textTransform: 'uppercase', lineHeight: 1.35 }}>Ventas del día</div>
+              <div className="tabular-nums" style={{ fontSize: 20, fontWeight: 900, color: 'var(--text)', marginTop: 2 }}>{fmtEur(cierreCalculado.ventasBrutas)} €</div>
             </div>
 
             <div style={{ background: 'var(--widget-box-bg)', borderRadius: 12, padding: 14, border: '1px solid var(--border)' }}>
-              <div style={{ fontSize: 11, fontWeight: 700, color: 'var(--widget-subtext)', textTransform: 'uppercase', lineHeight: 1.35 }}>Coste Materia Prima (<span className="tabular-nums">{cierreCalculado.foodCostPct}%</span>)</div>
-              <div className="tabular-nums" style={{ fontSize: 20, fontWeight: 900, color: 'var(--danger)', marginTop: 2 }}>-€{cierreCalculado.costeMateriaPrima.toLocaleString('es-ES', { minimumFractionDigits: 2 })}</div>
+              <div style={{ fontSize: 11, fontWeight: 700, color: 'var(--widget-subtext)', textTransform: 'uppercase', lineHeight: 1.35 }}>Coste de materia prima (<span className="tabular-nums">{fmtPct(cierreCalculado.foodCostPct, 0)}</span>)</div>
+              <div className="tabular-nums" style={{ fontSize: 20, fontWeight: 900, color: 'var(--danger)', marginTop: 2 }}>−{fmtEur(cierreCalculado.costeMateriaPrima)} €</div>
             </div>
 
             <div style={{ background: 'var(--successSoft)', borderRadius: 12, padding: 14, border: '1px solid rgba(16, 185, 129, 0.3)' }}>
-              <div style={{ fontSize: 11, fontWeight: 700, color: 'var(--success)', textTransform: 'uppercase', lineHeight: 1.35 }}>Margen Limpio del Día (<span className="tabular-nums">{cierreCalculado.margenPct}%</span>)</div>
-              <div className="tabular-nums" style={{ fontSize: 22, fontWeight: 900, color: 'var(--success)', marginTop: 2 }}>+€{cierreCalculado.margenEuros.toLocaleString('es-ES', { minimumFractionDigits: 2 })}</div>
+              <div style={{ fontSize: 11, fontWeight: 700, color: 'var(--success)', textTransform: 'uppercase', lineHeight: 1.35 }}>Margen limpio del día (<span className="tabular-nums">{fmtPct(cierreCalculado.margenPct, 0)}</span>)</div>
+              <div className="tabular-nums" style={{ fontSize: 22, fontWeight: 900, color: 'var(--success)', marginTop: 2 }}>+{fmtEur(cierreCalculado.margenEuros)} €</div>
             </div>
           </div>
         )}
@@ -700,7 +700,7 @@ export default function DashboardView({
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12, marginTop: 18, background: 'var(--semaforo-inner-bg)', borderRadius: 12, padding: 12, border: '1px solid var(--semaforo-inner-border)' }}>
               <div>
                 <div style={{ fontSize: 11, color: 'var(--textSoft)', fontWeight: 700 }}>GASTO ACUMULADO</div>
-                <div className="tabular-nums" style={{ fontSize: 22, fontWeight: 900, color: 'var(--text)' }}>€{totalGastoStr}</div>
+                <div className="tabular-nums" style={{ fontSize: 22, fontWeight: 900, color: 'var(--text)' }}>{totalGastoStr} €</div>
                 <div style={{ fontSize: 11, color: 'var(--textSoft)' }}><span className="tabular-nums">{totalAlbaranes}</span> albaranes procesados</div>
               </div>
               <div>
@@ -781,10 +781,10 @@ export default function DashboardView({
               <div>
                 <div style={{ fontSize: 11, color: 'var(--textSoft)', fontWeight: 700 }}>MARGEN BRUTO MEDIO (SOLO COSTE COMPLETO)</div>
                 <div className="tabular-nums" style={{ fontSize: 22, fontWeight: 900, color: margenMedioPct >= 70 ? 'var(--success)' : 'var(--warning)' }}>
-                  {platosFiablesMedia.length > 0 ? `${margenMedioPct.toFixed(1)}%` : '—'}
+                  {platosFiablesMedia.length > 0 ? `${fmtPct(margenMedioPct)}` : '—'}
                 </div>
                 <div style={{ fontSize: 11, color: 'var(--textSoft)' }}>
-                  {platosFiablesMedia.length} de {platosConReceta.length} platos con el coste completo · Objetivo ≥ 70%
+                  {platosFiablesMedia.length} de {platosConReceta.length} platos con el coste completo · Objetivo ≥ 70 %
                 </div>
               </div>
               <div>
@@ -792,7 +792,7 @@ export default function DashboardView({
                 <div className="tabular-nums" style={{ fontSize: 22, fontWeight: 900, color: platosEnRiesgo.length > 0 ? 'var(--warning)' : 'var(--success)' }}>
                   {platosEnRiesgo.length}
                 </div>
-                <div style={{ fontSize: 11, color: 'var(--textSoft)' }}>Margen &lt; 65% (food cost &gt; 35%)</div>
+                <div style={{ fontSize: 11, color: 'var(--textSoft)' }}>Margen &lt; 65 % (coste de ingredientes &gt; 35 %)</div>
               </div>
             </div>
           </div>
@@ -854,8 +854,8 @@ export default function DashboardView({
                       <span style={{ minWidth: 0 }}>{p.nombre}</span>
                     </div>
                     <div style={{ display: 'flex', gap: 10, alignItems: 'center', flexShrink: 0 }}>
-                      <span style={{ fontSize: 11.5, color: 'var(--textSoft)', fontWeight: 600, whiteSpace: 'nowrap' }}>{pctOfTotal}% del total</span>
-                      <span style={{ fontWeight: 800, color: 'var(--text)', whiteSpace: 'nowrap' }}>€{impNum.toLocaleString('es-ES', { minimumFractionDigits: 2 })}</span>
+                      <span style={{ fontSize: 11.5, color: 'var(--textSoft)', fontWeight: 600, whiteSpace: 'nowrap' }}>{pctOfTotal} % del total</span>
+                      <span style={{ fontWeight: 800, color: 'var(--text)', whiteSpace: 'nowrap' }}>{fmtEur(impNum)} €</span>
                     </div>
                   </div>
                   <div style={{ height: 8, borderRadius: 6, background: 'var(--bg)', overflow: 'hidden' }}>
@@ -900,10 +900,10 @@ export default function DashboardView({
               >
                 <div style={{ minWidth: 0, flex: '1 1 auto' }}>
                   <div style={{ fontSize: 13, fontWeight: 700 }}>{plato.nombre}</div>
-                  <div style={{ fontSize: 11, color: 'var(--textSoft)' }}>Coste: €{plato.coste?.toFixed(2)} | PVP: €{plato.precioVenta?.toFixed(2)}</div>
+                  <div style={{ fontSize: 11, color: 'var(--textSoft)' }}>Coste: {fmtEur(plato.coste)} € · PVP: {fmtEur(plato.precioVenta)} €</div>
                 </div>
                 <div style={{ textAlign: 'right', flexShrink: 0 }}>
-                  <span style={{ fontSize: 13, fontWeight: 900, color: 'var(--success)' }}>{plato.margenPct?.toFixed(1)}%</span>
+                  <span style={{ fontSize: 13, fontWeight: 900, color: 'var(--success)' }}>{fmtPct(plato.margenPct)}</span>
                   <div style={{ fontSize: 10, color: 'var(--textSoft)' }}>margen bruto</div>
                 </div>
               </div>
@@ -923,10 +923,10 @@ export default function DashboardView({
                   >
                     <div style={{ minWidth: 0, flex: '1 1 auto' }}>
                       <div style={{ fontSize: 13, fontWeight: 700 }}>{plato.nombre}</div>
-                      <div style={{ fontSize: 11, color: 'var(--textSoft)' }}>Actual: €{plato.precioVenta?.toFixed(2)} → <strong style={{ color: 'var(--text)' }}>Rec: €{plato.pvpRecomendado?.toFixed(2)}</strong></div>
+                      <div style={{ fontSize: 11, color: 'var(--textSoft)' }}>Actual: {fmtEur(plato.precioVenta)} € → <strong style={{ color: 'var(--text)' }}>Sugerido: {fmtEur(plato.pvpRecomendado)} €</strong></div>
                     </div>
                     <div style={{ textAlign: 'right', flexShrink: 0 }}>
-                      <span style={{ fontSize: 13, fontWeight: 900, color: 'var(--warning)' }}>{plato.margenPct?.toFixed(1)}%</span>
+                      <span style={{ fontSize: 13, fontWeight: 900, color: 'var(--warning)' }}>{fmtPct(plato.margenPct)}</span>
                       <div style={{ fontSize: 10, color: 'var(--textSoft)' }}>margen actual</div>
                     </div>
                   </div>
@@ -965,7 +965,7 @@ export default function DashboardView({
                   {l.nombre}
                 </div>
                 <div style={{ fontWeight: 600 }}>{numAlbs} albaranes</div>
-                <div style={{ fontWeight: 800 }}>€{parseFloat(gastoLocal).toLocaleString('es-ES', { minimumFractionDigits: 2 })}</div>
+                <div style={{ fontWeight: 800 }}>{fmtEur(parseFloat(gastoLocal))} €</div>
                 <div>
                   <span style={{ 
                     padding: '4px 10px', 
@@ -1020,7 +1020,7 @@ export default function DashboardView({
                 <span style={{ fontWeight: 600 }}>{a.proveedor}</span>
               </div>
               <div style={{ color: 'var(--textSoft)', fontWeight: 500 }}>{a.fecha}</div>
-              <div style={{ fontWeight: 800 }}>€{parseFloat(a.importe).toLocaleString('es-ES', { minimumFractionDigits: 2 })}</div>
+              <div style={{ fontWeight: 800 }}>{fmtEur(parseFloat(a.importe))} €</div>
               <div>
                 <span style={{ color: m.color, background: m.bg, padding: '4px 10px', borderRadius: 20, fontSize: 11.5, fontWeight: 700 }}>
                   {m.label}

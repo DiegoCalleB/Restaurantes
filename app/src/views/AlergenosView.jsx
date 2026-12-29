@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { ShieldCheck, Printer, QrCode, Info } from 'lucide-react';
 import { deducirCategoriaPlato } from '../utils/categoriaService';
 import { evaluarDietaPlato } from '../utils/dietaService';
+import { fmtEur } from '../utils/calculos';
 
 const LISTA_ALERGENOS_UE = [
   { id: 'gluten', nombre: 'Gluten', icono: '🌾' },
@@ -200,7 +201,7 @@ export function AlergenosView({ platos = [], ingredientesBase = [], actualizarSt
                     </span>
                   </td>
                   <td className="font-extrabold text-md text-primary">{plato.nombre}</td>
-                  <td className="font-bold text-accent">{(parseFloat(plato.precioVenta) || 0).toFixed(2)}€</td>
+                  <td className="font-bold text-accent">{fmtEur(plato.precioVenta)} €</td>
                   <td>
                     {listAlerg.length === 0 ? (
                       <span className="text-xs text-success font-bold">✓ Sin alérgenos declarados</span>

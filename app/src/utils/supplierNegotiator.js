@@ -15,10 +15,10 @@ export function generarReclamacionProveedor({
   importeReclamado = 0
 }) {
   const lineasDetalle = itemsConDiscrepancia.length > 0 
-    ? itemsConDiscrepancia.map(item => `• ${item.producto}: ${item.motivo || 'Diferencia de precio'} (${item.diferenciaEuros ? `${item.diferenciaEuros.toFixed(2)}€` : ''})`).join('\n')
+    ? itemsConDiscrepancia.map(item => `• ${item.producto}: ${item.motivo || 'Diferencia de precio'} (${item.diferenciaEuros ? `${item.diferenciaEuros.toLocaleString('es-ES', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} €` : ''})`).join('\n')
     : `• Diferencia de facturación en el albarán ${numeroAlbaran}`;
 
-  const totalStr = importeReclamado > 0 ? `${importeReclamado.toFixed(2)}€` : 'el importe correspondiente';
+  const totalStr = importeReclamado > 0 ? `${importeReclamado.toLocaleString('es-ES', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} €` : 'el importe correspondiente';
 
   // 1. TEXTO PARA WHATSAPP
   const mensajeWhatsApp = 

@@ -26,7 +26,7 @@ function fileToBase64(file) {
 
 export async function extraerDatosAlbaran(file) {
   if (!ai) {
-    throw new Error('API Key de Gemini no encontrada. Configúrala en el archivo .env de la carpeta app.');
+    throw new Error('El lector automático no está disponible en este momento. Inténtalo de nuevo en un rato.');
   }
 
   const base64File = await fileToBase64(file);
@@ -149,7 +149,7 @@ export async function extraerDatosAlbaran(file) {
 
 export async function extraerDatosFacturaMensual(file) {
   if (!ai) {
-    throw new Error('API Key de Gemini no encontrada. Configúrala en el archivo .env de la carpeta app.');
+    throw new Error('El lector automático no está disponible en este momento. Inténtalo de nuevo en un rato.');
   }
 
   const base64File = await fileToBase64(file);
@@ -225,7 +225,7 @@ export async function extraerDatosFacturaMensual(file) {
 
 export async function extraerDatosCarta(file) {
   if (!ai) {
-    throw new Error('API Key de Gemini no encontrada. Configúrala en el archivo .env de la carpeta app.');
+    throw new Error('El lector automático no está disponible en este momento. Inténtalo de nuevo en un rato.');
   }
 
   const base64File = await fileToBase64(file);
@@ -319,7 +319,7 @@ export async function extraerDatosCarta(file) {
 }
 
 export async function consultarChefBot(mensajeUsuario, historialMensajes, contextoDatos, selectedRestauranteId) {
-  if (!ai) throw new Error("Gemini API key no configurada.");
+  if (!ai) throw new Error('El lector automático no está disponible en este momento. Inténtalo de nuevo en un rato.');
   
   // Importamos Supabase dinámicamente para no romper ciclos si los hubiera
   const { supabase } = await import('./supabaseClient');
@@ -622,7 +622,7 @@ export async function guardarMediosSeleccionados(mediosSeleccionados, selectedRe
 
 export async function parsearRecetaConIA(textoReceta, catalogoIngredientes = []) {
   if (!ai) {
-    throw new Error('API Key de Gemini no encontrada.');
+    throw new Error('El lector automático no está disponible en este momento. Inténtalo de nuevo en un rato.');
   }
 
   const nombresCatalogo = catalogoIngredientes.map(i => i.nombre).join(', ');

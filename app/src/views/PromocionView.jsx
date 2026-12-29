@@ -318,7 +318,7 @@ export default function PromocionView({ restaurantes = [], selectedRestauranteId
     return (
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', height: '50vh', flexDirection: 'column', color: 'var(--textSoft)', gap: 10 }}>
         <Loader2 size={32} style={{ animation: 'spin 1s linear infinite' }} />
-        <div>Cargando contactos RRPP...</div>
+        <div>Cargando contactos de prensa…</div>
       </div>
     );
   }

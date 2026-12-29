@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { ArrowLeft, Scale, Calculator, AlertTriangle, Trash2, Camera, Loader2, Image as ImageIcon, Edit, Clock } from 'lucide-react';
 import EditarEscandalloModal from './EditarEscandalloModal';
 import { fiabilidadPlato } from '../utils/fiabilidad';
+import { fmtEur, fmtPct } from '../utils/calculos';
 
 const LISTA_CATEGORIAS = [
   'Entrantes & Raciones',
@@ -139,7 +140,7 @@ export default function RecetaView({ selectedPlatoId, setView, setSelectedId, pl
               ¡Alerta de Rentabilidad! Margen por debajo del 65% ideal.
             </div>
             <div style={{ fontSize: 12.5, color: 'var(--danger)', opacity: 0.9 }}>
-              Considera subir el precio en carta a unos <strong>€{recomendacionPVP.toFixed(2)}</strong> o negociar los precios de: {p.ingredientes.slice(0,2).map(i=>i.nombre).join(', ')}.
+              Considera subir el precio en carta a unos <strong>{fmtEur(recomendacionPVP)} €</strong> o negociar los precios de: {p.ingredientes.slice(0,2).map(i=>i.nombre).join(', ')}.
             </div>
           </div>
         </div>
@@ -221,16 +222,16 @@ export default function RecetaView({ selectedPlatoId, setView, setSelectedId, pl
                 {it.nombre}
                 {it.isAlert && <AlertTriangle size={12} strokeWidth={3} />}
               </div>
-              <div>{it.cantidad} {it.unidad}</div>
+              <div>{(parseFloat(it.cantidad) || 0).toLocaleString('es-ES', { maximumFractionDigits: 3 })} {it.unidad}</div>
               <div style={{ color: it.isAlert ? 'var(--danger)' : 'var(--textSoft)', fontWeight: it.isAlert ? 700 : 500, minWidth: 0, whiteSpace: 'nowrap' }}>
                 {it.tienePrecio === false ? (
                   <span style={{ color: '#d97706', fontWeight: 800 }}>Sin precio</span>
                 ) : (
-                  <>€{it.precioReferencia.toFixed(2)}/{it.unidad}</>
+                  <>{fmtEur(it.precioReferencia)} €/{it.unidad}</>
                 )}
-                {it.isAlert && <span style={{ display: 'block', fontSize: 11 }}>↑{it.percentChange.toFixed(1)}%</span>}
+                {it.isAlert && <span style={{ display: 'block', fontSize: 11 }}>↑{fmtPct(it.percentChange)}</span>}
               </div>
-              <div style={{ fontWeight: 800, whiteSpace: 'nowrap', color: it.isAlert ? 'var(--danger)' : 'inherit' }}>€{it.coste.toFixed(2)}</div>
+              <div style={{ fontWeight: 800, whiteSpace: 'nowrap', color: it.isAlert ? 'var(--danger)' : 'inherit' }}>{fmtEur(it.coste)} €</div>
             </div>
           ))}
           </div>
@@ -238,7 +239,7 @@ export default function RecetaView({ selectedPlatoId, setView, setSelectedId, pl
 
           <div style={{ display: 'flex', justifyContent: 'space-between', padding: '16px 8px 4px', fontSize: 15, fontWeight: 900 }}>
             <div>Coste Total del Plato</div>
-            <div>€{p.coste.toFixed(2)}</div>
+            <div>{fmtEur(p.coste)} €</div>
           </div>
         </div>
 
@@ -305,22 +306,22 @@ export default function RecetaView({ selectedPlatoId, setView, setSelectedId, pl
             
             <div style={{ display: 'flex', justifyContent: 'space-between', padding: '10px 0', borderBottom: '1px solid var(--bg)', fontSize: 14 }}>
               <div style={{ color: 'var(--textSoft)', fontWeight: 600 }}>Precio en Carta (PVP)</div>
-              <div style={{ fontWeight: 800 }}>€{(p.precioVenta || p.precio_venta || 0).toFixed(2)}</div>
+              <div style={{ fontWeight: 800 }}>{fmtEur((p.precioVenta || p.precio_venta || 0))} €</div>
             </div>
             <div style={{ display: 'flex', justifyContent: 'space-between', padding: '10px 0', borderBottom: '1px solid var(--bg)', fontSize: 14 }}>
               <div style={{ color: 'var(--textSoft)', fontWeight: 600 }}>Coste de Materia Prima</div>
-              <div style={{ fontWeight: 800 }}>€{p.coste.toFixed(2)}</div>
+              <div style={{ fontWeight: 800 }}>{fmtEur(p.coste)} €</div>
             </div>
             <div style={{ display: 'flex', justifyContent: 'space-between', padding: '10px 0', borderBottom: '1px solid var(--bg)', fontSize: 14 }}>
               <div style={{ color: 'var(--textSoft)', fontWeight: 600 }}>Margen Bruto (€)</div>
               <div style={{ fontWeight: 800, color: esMargenPeligroso ? 'var(--danger)' : 'var(--success)' }}>
-                €{p.margenEuros.toFixed(2)}
+                {fmtEur(p.margenEuros)} €
               </div>
             </div>
             <div style={{ display: 'flex', justifyContent: 'space-between', padding: '10px 0', fontSize: 14 }}>
               <div style={{ color: 'var(--textSoft)', fontWeight: 600 }}>Margen de Beneficio (%)</div>
               <div style={{ fontWeight: 900, fontSize: 16, color: esMargenPeligroso ? 'var(--danger)' : 'var(--success)' }}>
-                {p.margenPct.toFixed(1)}%
+                {fmtPct(p.margenPct)}
               </div>
             </div>
           </div>

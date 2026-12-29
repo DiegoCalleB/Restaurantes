@@ -4,6 +4,7 @@ import { GoogleGenAI } from '@google/genai';
 import { publicarEnInstagram } from '../utils/instagramService';
 import { mensajeHumanoError } from '../utils/mensajeError';
 import { obtenerUrlMetaOAuth, canjearCodigoPorTokenLargaDuracion } from '../utils/instagramOAuthService';
+import { fmtEur } from '../utils/calculos';
 
 export default function MarketingSocialView({ platos = [], restaurantes = [], selectedRestauranteId }) {
   const [selectedPlatoId, setSelectedPlatoId] = useState('');
@@ -122,7 +123,7 @@ export default function MarketingSocialView({ platos = [], restaurantes = [], se
     if (!apiKey) {
       setTimeout(() => {
         const nombrePlato = platoSeleccionado ? platoSeleccionado.nombre : 'Especialidad Silvestre';
-        const precio = platoSeleccionado ? `${platoSeleccionado.precio_venta}€` : 'nuestro precio especial';
+        const precio = platoSeleccionado ? `${fmtEur(platoSeleccionado.precio_venta)} €` : 'nuestro precio especial';
         
         setGeneratedResult({
           caption: `✨ Descubre la magia de ${nombrePlato} en ${restauranteActivo.nombre}.\n\nPreparado con ingredientes seleccionados de primera calidad a solo ${precio}. La combinación perfecta entre tradición y sabor de vanguardia.\n\n📍 ¿Te vienes a probarlo hoy? Haz tu reserva directa en el link de la biografía. 🍷`,
@@ -145,7 +146,7 @@ export default function MarketingSocialView({ platos = [], restaurantes = [], se
       const ai = new GoogleGenAI({ apiKey });
       const itemNombre = platoSeleccionado ? platoSeleccionado.nombre : promocionCustomText || 'Menú Especial del Día';
       const itemCategoria = platoSeleccionado ? platoSeleccionado.categoria : 'Gastronomía';
-      const itemPrecio = platoSeleccionado ? `${platoSeleccionado.precio_venta}€` : '';
+      const itemPrecio = platoSeleccionado ? `${fmtEur(platoSeleccionado.precio_venta)} €` : '';
 
       const promptText = `
 Eres un Community Manager estrella experto en marketing gastronómico y restaurantes de alta gama para Instagram y TikTok.

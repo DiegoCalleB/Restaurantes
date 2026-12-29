@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { getInitials, getAvatarBg, getStatusMeta } from '../data';
 import { Trash2 } from 'lucide-react';
+import { fmtEur } from '../utils/calculos';
 
 export default function AlbaranesView({ isAdmin, setView, setSelectedId, albaranesFilter = 'Todos', setAlbaranesFilter, albaranesData = [], eliminarAlbaran }) {
   const [proveedorFilter, setProveedorFilter] = useState('Todos');
@@ -67,7 +68,7 @@ export default function AlbaranesView({ isAdmin, setView, setSelectedId, albaran
               </div>
               <div style={{ color: 'var(--textSoft)', fontWeight: 600, fontSize: 12 }}>{a.tipo}</div>
               <div style={{ color: 'var(--textSoft)', fontWeight: 500 }}>{a.fecha}</div>
-              <div style={{ fontWeight: 600 }}>€{a.importe}</div>
+              <div style={{ fontWeight: 600 }}>{fmtEur(a.importe)} €</div>
               <div><span style={{ color: m.color, background: m.bg, padding: '4px 10px', borderRadius: 20, fontSize: 12, fontWeight: 700 }}>{m.label}</span></div>
               <div style={{ display: 'flex', alignItems: 'center', gap: 10, justifyContent: 'flex-end' }}>
                 <div style={{ color: 'var(--accent)', fontWeight: 700, fontSize: 12.5 }}>Ver →</div>
@@ -124,7 +125,7 @@ export default function AlbaranesView({ isAdmin, setView, setSelectedId, albaran
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', paddingTop: 10, borderTop: '1px dashed var(--border)' }}>
                 <div>
                   <span style={{ fontSize: 11, color: 'var(--textSoft)', fontWeight: 600, textTransform: 'uppercase' }}>Importe: </span>
-                  <span style={{ fontSize: 16, fontWeight: 800, color: 'var(--text)' }}>€{a.importe}</span>
+                  <span style={{ fontSize: 16, fontWeight: 800, color: 'var(--text)' }}>{fmtEur(a.importe)} €</span>
                 </div>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
                   <div 

@@ -2,6 +2,10 @@ import React, { useState } from 'react';
 import { ArrowLeft, Edit3, Save, CheckCircle2, AlertTriangle, FileText, DownloadCloud, Trash2, Sparkles, Check } from 'lucide-react';
 import { getStatusMeta } from '../data';
 import { sugerirIngredienteBase } from '../utils/fuzzyMatcher';
+import { fmtEur, fmtPct } from '../utils/calculos';
+
+// Cantidades: coma decimal y sin ceros de relleno («4,18», «20»).
+const fmtCant = (n) => (parseFloat(n) || 0).toLocaleString('es-ES', { maximumFractionDigits: 2 });
 
 export default function DetalleView({ selectedId, setView, albaranesData = [], eliminarAlbaran, ingredientesBase = [] }) {
   const selected = albaranesData.find(a => a.id === selectedId) || albaranesData[0];
@@ -33,7 +37,7 @@ export default function DetalleView({ selectedId, setView, albaranesData = [], e
     { label: 'Proveedor', value: selected.proveedor, badgeColor: 'var(--success)', badgeBg: 'var(--successSoft)', badgeLabel: 'Extracción IA' },
     { label: 'Nº albarán', value: selected.numero, badgeColor: 'var(--success)', badgeBg: 'var(--successSoft)', badgeLabel: 'Extracción IA' },
     { label: 'Fecha', value: selected.fecha, badgeColor: 'var(--success)', badgeBg: 'var(--successSoft)', badgeLabel: 'Extracción IA' },
-    { label: 'Importe total', value: '€' + selected.importe, badgeColor: 'var(--success)', badgeBg: 'var(--successSoft)', badgeLabel: 'Extracción IA' },
+    { label: 'Importe total', value: `${fmtEur(selected.importe)} €`, badgeColor: 'var(--success)', badgeBg: 'var(--successSoft)', badgeLabel: 'Extracción IA' },
   ];
 
   return (
@@ -75,7 +79,7 @@ export default function DetalleView({ selectedId, setView, albaranesData = [], e
             <button
               onClick={() => {
                 const lineasConIncidencia = selected.items.filter(i => i.flag).map(i => `- ${i.producto}: ${i.motivo}`).join('\n');
-                const textoReclamacion = `Hola team de ${selected.proveedor},\n\nOs escribo en relación al albarán nº ${selected.numero} de fecha ${selected.fecha}.\n\nHemos detectado las siguientes incidencias en los precios/cantidades:\n${lineasConIncidencia}\n\nPor favor, confirmadnos si nos emitís nota de abono o rectificativa.\n\nUn saludo!`;
+                const textoReclamacion = `Hola, equipo de ${selected.proveedor}:\n\nOs escribo en relación al albarán nº ${selected.numero} de fecha ${selected.fecha}.\n\nHemos detectado las siguientes incidencias en los precios/cantidades:\n${lineasConIncidencia}\n\nPor favor, confirmadnos si nos emitís nota de abono o rectificativa.\n\n¡Un saludo!`;
                 
                 const urlWa = `https://api.whatsapp.com/send?text=${encodeURIComponent(textoReclamacion)}`;
                 window.open(urlWa, '_blank');
@@ -87,7 +91,7 @@ export default function DetalleView({ selectedId, setView, albaranesData = [], e
                 cursor: 'pointer', boxShadow: '0 2px 8px rgba(37, 211, 102, 0.3)'
               }}
             >
-              📱 Reclamar por WhatsApp
+              Reclamar por WhatsApp
             </button>
           </div>
         </div>
@@ -100,8 +104,8 @@ export default function DetalleView({ selectedId, setView, albaranesData = [], e
             <img src={selected.imagenUrl} alt="Albarán" style={{ display: 'block', width: '100%', maxWidth: '100%', height: 'auto', borderRadius: 12 }} />
           ) : (
             <div style={{ aspectRatio: '3/4', borderRadius: 12, background: 'repeating-linear-gradient(135deg, var(--bg), var(--bg) 10px, var(--border) 10px, var(--border) 20px)', display: 'flex', alignItems: 'center', justifyContent: 'center', textAlign: 'center', padding: 20 }}>
-              <span style={{ fontFamily: 'ui-monospace, monospace', fontSize: 11.5, color: 'var(--textSoft)', background: 'var(--surface)', padding: '8px 12px', borderRadius: 8, border: '1px solid var(--border)' }}>
-                documento escaneado<br/>[previsualización del albarán]
+              <span style={{ fontSize: 12.5, fontWeight: 600, color: 'var(--textSoft)', background: 'var(--surface)', padding: '8px 12px', borderRadius: 8, border: '1px solid var(--border)' }}>
+                Sin foto de este albarán
               </span>
             </div>
           )}
@@ -133,8 +137,8 @@ export default function DetalleView({ selectedId, setView, albaranesData = [], e
           <div style={{ background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 16, padding: 22, boxShadow: '0 1px 2px rgba(20,15,10,0.03)' }}>
             <div style={{ fontSize: 14.5, fontWeight: 800, marginBottom: 16 }}>Líneas de producto</div>
             <div className="scroll-x">
-            <div style={{ minWidth: 440 }}>
-            <div style={{ display: 'grid', gridTemplateColumns: '2fr 0.7fr 0.9fr 0.9fr', fontSize: 11, fontWeight: 700, color: 'var(--textSoft)', textTransform: 'uppercase', padding: '0 4px 8px' }}>
+            <div className="tabla-lineas">
+            <div className="tabla-lineas-grid" style={{ fontSize: 11, fontWeight: 700, color: 'var(--textSoft)', textTransform: 'uppercase', padding: '0 4px 8px' }}>
               <div>Producto</div><div>Cant.</div><div>Precio ud.</div><div>Total</div>
             </div>
             
@@ -145,11 +149,11 @@ export default function DetalleView({ selectedId, setView, albaranesData = [], e
 
               return (
                 <div key={it.id || i} style={{ borderRadius: 10, background: it.flag ? 'var(--dangerSoft)' : 'transparent', marginBottom: 8, padding: '4px 8px', border: '1px solid var(--border)' }}>
-                  <div style={{ display: 'grid', gridTemplateColumns: '2fr 0.7fr 0.9fr 0.9fr', padding: '8px 0', fontSize: 13.5, alignItems: 'center' }}>
-                    <div style={{ fontWeight: 700 }}>{it.producto}</div>
-                    <div>{it.cantidad || '-'}</div>
-                    <div>{it.precioUnit ? `€${it.precioUnit}` : '-'}</div>
-                    <div style={{ fontWeight: 800 }}>{it.total ? `€${it.total}` : '-'}</div>
+                  <div className="tabla-lineas-grid" style={{ padding: '8px 0', fontSize: 13.5, alignItems: 'center' }}>
+                    <div style={{ fontWeight: 700, minWidth: 0, overflowWrap: 'break-word' }}>{it.producto}</div>
+                    <div className="tabular-nums" style={{ whiteSpace: 'nowrap' }}>{it.cantidad ? fmtCant(it.cantidad) : '-'}</div>
+                    <div className="tabular-nums" style={{ whiteSpace: 'nowrap' }}>{it.precioUnit ? `${fmtEur(it.precioUnit)} €` : '-'}</div>
+                    <div className="tabular-nums" style={{ fontWeight: 800, whiteSpace: 'nowrap' }}>{it.total ? `${fmtEur(it.total)} €` : '-'}</div>
                   </div>
 
                   {/* Fuzzy Matcher Badge / Selector */}
@@ -160,7 +164,7 @@ export default function DetalleView({ selectedId, setView, albaranesData = [], e
                     
                     {asignadoIng ? (
                       <span style={{ background: 'var(--successSoft)', color: 'var(--success)', padding: '2px 8px', borderRadius: 6, fontWeight: 700, display: 'inline-flex', alignItems: 'center', gap: 4 }}>
-                        <Check size={12} /> Vincular a: {asignadoIng.nombre}
+                        <Check size={12} /> Vinculado a: {asignadoIng.nombre}
                       </span>
                     ) : candidatos.length > 0 ? (
                       <div style={{ display: 'inline-flex', gap: 6, flexWrap: 'wrap' }}>
@@ -200,29 +204,20 @@ export default function DetalleView({ selectedId, setView, albaranesData = [], e
             <div style={{ fontSize: 14.5, fontWeight: 800, marginBottom: 16 }}>Resumen de totales</div>
             
             <div style={{ display: 'flex', justifyContent: 'space-between', padding: '8px 0', borderBottom: '1px solid var(--bg)', fontSize: 13.5 }}>
-              <div style={{ color: 'var(--textSoft)', fontWeight: 600 }}>Base Imponible</div>
-              <div style={{ fontWeight: 700 }}>€{selected.baseImponible}</div>
+              <div style={{ color: 'var(--textSoft)', fontWeight: 600 }}>Base imponible</div>
+              <div style={{ fontWeight: 700 }}>{fmtEur(selected.baseImponible)} €</div>
             </div>
 
             {selected.desgloseIva && selected.desgloseIva.length > 0 && selected.desgloseIva.map((iva, i) => (
               <div key={i} style={{ display: 'flex', justifyContent: 'space-between', padding: '8px 0', borderBottom: '1px solid var(--bg)', fontSize: 13.5 }}>
-                <div style={{ color: 'var(--textSoft)', fontWeight: 600 }}>IVA {iva.porcentaje}% (Base: €{iva.base})</div>
-                <div style={{ fontWeight: 700 }}>€{iva.cuota}</div>
+                <div style={{ color: 'var(--textSoft)', fontWeight: 600 }}>IVA {fmtPct(iva.porcentaje, 0)} (base: {fmtEur(iva.base)} €)</div>
+                <div style={{ fontWeight: 700 }}>{fmtEur(iva.cuota)} €</div>
               </div>
             ))}
 
             <div style={{ display: 'flex', justifyContent: 'space-between', padding: '12px 0 0 0', fontSize: 16 }}>
-              <div style={{ fontWeight: 800 }}>Total Factura</div>
-              <div style={{ fontWeight: 800, color: 'var(--accent)' }}>€{selected.importe}</div>
-            </div>
-          </div>
-
-          <div style={{ display: 'flex', gap: 10 }}>
-            <div style={{ flex: 1, textAlign: 'center', padding: 14, borderRadius: 12, background: 'linear-gradient(135deg, var(--accent), var(--accentDeep))', color: 'white', fontWeight: 800, fontSize: 13.5, cursor: 'pointer', boxShadow: '0 6px 16px -4px rgba(59, 110, 165, 0.4)' }}>
-              Confirmar validación
-            </div>
-            <div style={{ flex: 1, textAlign: 'center', padding: 14, borderRadius: 12, border: '1px solid var(--border)', fontWeight: 800, fontSize: 13.5, cursor: 'pointer', background: 'var(--surface)' }}>
-              Editar manualmente
+              <div style={{ fontWeight: 800 }}>Total</div>
+              <div style={{ fontWeight: 800, color: 'var(--accent)' }}>{fmtEur(selected.importe)} €</div>
             </div>
           </div>
         </div>

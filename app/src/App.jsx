@@ -189,8 +189,8 @@ function App() {
       subTabs: [
         { key: 'albaranes', label: 'Albaranes', icon: <FileText size={14} /> },
         { key: 'subir', label: 'Subir Albarán', icon: <UploadCloud size={14} /> },
-        { key: 'facturas_conciliacion', label: 'Caza-Trampas Facturas', icon: <FileText size={14} /> },
-        { key: 'pedidos', label: 'Pedidos 1-Click', icon: <Package size={14} /> },
+        { key: 'facturas_conciliacion', label: 'Conciliación de facturas', icon: <FileText size={14} /> },
+        { key: 'pedidos', label: 'Pedidos sugeridos', icon: <Package size={14} /> },
         { key: 'proveedores', label: 'Proveedores', icon: <Users size={14} /> }
       ]
     },
@@ -205,7 +205,7 @@ function App() {
         { key: 'precios', label: 'Precios por Confirmar', icon: <ChefHat size={14} /> },
         { key: 'simulador_menu', label: 'Simulador Menú', icon: <ChefHat size={14} /> },
         { key: 'subir_carta', label: 'Digitalizar Carta', icon: <UploadCloud size={14} /> },
-        { key: 'alergenos', label: 'Carta Alérgenos UE', icon: <ChefHat size={14} /> }
+        { key: 'alergenos', label: 'Alérgenos', icon: <ChefHat size={14} /> }
       ]
     },
     {
@@ -216,9 +216,9 @@ function App() {
       views: ['marketing_social', 'carta_qr', 'carta_publica', 'promocion'],
       subTabs: [
         { key: 'carta_qr', label: 'Carta Digital & QR', icon: <QrCode size={14} /> },
-        { key: 'marketing_social', label: 'Studio Instagram (IA)', icon: <InstagramIcon size={14} /> },
-        { key: 'promocion', label: 'Prensa & RRPP', icon: <Megaphone size={14} /> },
-        { key: 'carta_publica', label: 'Vista Previa Online', icon: <Smartphone size={14} /> }
+        { key: 'marketing_social', label: 'Marketing e Instagram', icon: <InstagramIcon size={14} /> },
+        { key: 'promocion', label: 'Prensa y medios', icon: <Megaphone size={14} /> },
+        { key: 'carta_publica', label: 'Vista previa de la carta', icon: <Smartphone size={14} /> }
       ]
     }
   ];
@@ -258,23 +258,23 @@ function App() {
     dashboard: ['Panel General', 'Resumen de compras y control de albaranes'],
     avisos: ['Avisos', 'Lo que te está costando dinero, calculado con tus datos y con su botón para actuar'],
     ayuda: ['Ayuda', 'La guía rápida de la app: qué hace cada pantalla y qué botón importa'],
-    pedidos: ['Pedidos Sugeridos 1-Click', 'Faltas automáticas por Par Stock y envío por WhatsApp'],
-    facturas_conciliacion: ['Conciliador "Caza-Trampas"', 'Cruza la factura del proveedor con los albaranes validados'],
+    pedidos: ['Pedidos sugeridos', 'Lo que está a punto de acabarse, listo para pedir por WhatsApp'],
+    facturas_conciliacion: ['Conciliación de facturas', 'Compara la factura del proveedor con los albaranes recibidos y avisa si algo no cuadra'],
     alergenos: ['Carta Oficial de Alérgenos', 'Fichas técnicas y cumplimiento del Reglamento UE 1169/2011'],
     albaranes: ['Albaranes', 'Histórico de albaranes recibidos y su estado'],
     detalle: ['Revisión de albarán', 'Datos extraídos automáticamente por IA'],
     proveedores: ['Proveedores', 'Lo que le compras a cada uno, sus incidencias y cómo se mueven sus precios'],
     subir: ['Subir albarán', 'Digitaliza un nuevo albarán en segundos'],
-    platos: ['Escandallos y Rentabilidad', 'Análisis en tiempo real de tus platos'],
+    platos: ['Escandallos y Rentabilidad', 'Lo que cuesta cada plato y lo que deja de margen'],
     precios: ['Precios por Confirmar', 'Ingredientes sin precio real: confírmalos uno a uno y la carta será fiable'],
     simulador_menu: ['Simulador de Menú del Día', 'Calcula la rentabilidad real de los combos de menú'],
     receta: ['Detalle del Escandallo', 'Desglose de costes de materia prima'],
     nuevo_escandallo: ['Nuevo Escandallo', 'Crea un plato con sus ingredientes y su coste'],
     subir_carta: ['Digitalizar Carta', 'Sube una foto o PDF de tu carta y la IA la convierte en platos'],
-    promocion: ['Promoción y Medios', 'Contacta con prensa y TV sin agencias'],
-    marketing_social: ['Studio de Marketing & Instagram (IA)', 'Redacción de posts, scripts de reels y promociones virales con Gemini'],
-    carta_qr: ['Generador de Código QR & Peanas de Mesa', 'Crea, personaliza e imprime el QR de tu carta digital'],
-    carta_publica: ['Vista Previa Carta Online', 'Así visualizarán la carta los comensales desde sus teléfonos'],
+    promocion: ['Prensa y medios', 'Contactos de prensa y medios, sin intermediarios'],
+    marketing_social: ['Marketing e Instagram', 'Textos para tus publicaciones y promociones, generados con IA'],
+    carta_qr: ['Carta digital y código QR', 'Crea e imprime el QR que tus clientes escanean en la mesa'],
+    carta_publica: ['Vista previa de la carta', 'Así ven la carta tus clientes desde su móvil'],
   };
 
   const [title, subtitle] = titles[view] || titles.dashboard;
@@ -340,14 +340,6 @@ function App() {
       {/* Fondo oscuro para cerrar el sidebar tocando fuera */}
       {isMobileMenuOpen && (
         <div className="sidebar-backdrop" onClick={() => setIsMobileMenuOpen(false)} />
-      )}
-
-      {/* Backdrop para cerrar menú lateral en móvil */}
-      {isMobileMenuOpen && (
-        <div 
-          className="sidebar-backdrop"
-          onClick={() => setIsMobileMenuOpen(false)}
-        />
       )}
 
       {/* SIDEBAR */}
@@ -448,7 +440,7 @@ function App() {
           <div style={{ fontSize: 11, color: 'var(--sidebarSoft)', lineHeight: 1.5, padding: '7px 14px 0' }}>
             {vistaDemo === 'basica'
               ? 'Solo el núcleo: albaranes, escandallos y rentabilidad.'
-              : 'Todos los módulos, también marketing y agentes.'}
+              : 'Todos los módulos: también marketing, carta digital y más.'}
           </div>
         </div>
 
@@ -458,10 +450,10 @@ function App() {
         }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 7, marginBottom: 6 }}>
             <div style={{ width: 6, height: 6, borderRadius: '50%', background: 'var(--success)' }}></div>
-            <div style={{ fontSize: 11.5, fontWeight: 700 }}>Conectado a Supabase</div>
+            <div style={{ fontSize: 11.5, fontWeight: 700 }}>Datos al día</div>
           </div>
           <div style={{ fontSize: 11, color: 'var(--sidebarSoft)', lineHeight: 1.5 }}>
-            Sincronización en tiempo real
+            Se actualizan solos con cada cambio
           </div>
         </div>
       </aside>
@@ -578,12 +570,12 @@ function App() {
         {loading ? (
            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', height: '50vh', flexDirection: 'column', color: 'var(--textSoft)', gap: 10 }}>
               <Loader2 size={32} style={{ animation: 'spin 1s linear infinite' }} />
-              <div>Cargando datos desde Supabase...</div>
+              <div>Cargando tus datos…</div>
            </div>
         ) : errorMsg ? (
            <div style={{ padding: 20, background: 'rgba(239, 68, 68, 0.1)', color: '#ef4444', borderRadius: 12, border: '1px solid rgba(239, 68, 68, 0.3)', margin: '20px 0' }}>
-              <div style={{ fontWeight: 700, marginBottom: 4 }}>❌ Error al conectar con Supabase</div>
-              <div style={{ fontSize: 13 }}>{errorMsg}</div>
+              <div style={{ fontWeight: 700, marginBottom: 4 }}>No se han podido cargar los datos</div>
+              <div style={{ fontSize: 13 }}>Revisa tu conexión y recarga la página. Si sigue igual, inténtalo de nuevo en unos minutos.</div>
            </div>
         ) : (
           <ErrorBoundary key={`${vistaDemo}-${view}`} onVolver={() => irA('dashboard')}>

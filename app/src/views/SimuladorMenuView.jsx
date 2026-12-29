@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { ChefHat, TrendingUp, TrendingDown, DollarSign, Calculator, AlertTriangle, CheckCircle2 } from 'lucide-react';
+import { fmtEur, fmtPct } from '../utils/calculos';
 
 export default function SimuladorMenuView({ platos = [] }) {
   const [pvpMenu, setPvpMenu] = useState(14.50);
@@ -72,7 +73,7 @@ export default function SimuladorMenuView({ platos = [] }) {
               }}
             >
               {platos.map(p => (
-                <option key={p.id} value={p.id}>{p.nombre} (Coste: €{p.coste.toFixed(2)})</option>
+                <option key={p.id} value={p.id}>{p.nombre} (Coste: {fmtEur(p.coste)} €)</option>
               ))}
             </select>
           </div>
@@ -92,7 +93,7 @@ export default function SimuladorMenuView({ platos = [] }) {
               }}
             >
               {platos.map(p => (
-                <option key={p.id} value={p.id}>{p.nombre} (Coste: €{p.coste.toFixed(2)})</option>
+                <option key={p.id} value={p.id}>{p.nombre} (Coste: {fmtEur(p.coste)} €)</option>
               ))}
             </select>
           </div>
@@ -130,10 +131,10 @@ export default function SimuladorMenuView({ platos = [] }) {
             </div>
 
             <div style={{ fontSize: 36, fontWeight: 900, color: estadoColor, marginBottom: 4 }}>
-              {margenPct.toFixed(1)}%
+              {fmtPct(margenPct)}
             </div>
             <div style={{ fontSize: 13.5, color: 'var(--text)', fontWeight: 600 }}>
-              Margen bruto ganado por menú: <strong>€{margenEuros.toFixed(2)}</strong>
+              Margen bruto ganado por menú: <strong>{fmtEur(margenEuros)} €</strong>
             </div>
           </div>
 
@@ -145,22 +146,22 @@ export default function SimuladorMenuView({ platos = [] }) {
 
             <div style={{ display: 'flex', justifyContent: 'space-between', padding: '8px 0', borderBottom: '1px solid var(--bg)', fontSize: 13.5 }}>
               <span>1er Plato ({plato1?.nombre || 'Plato 1'})</span>
-              <span style={{ fontWeight: 700 }}>€{costePlato1.toFixed(2)}</span>
+              <span style={{ fontWeight: 700 }}>{fmtEur(costePlato1)} €</span>
             </div>
 
             <div style={{ display: 'flex', justifyContent: 'space-between', padding: '8px 0', borderBottom: '1px solid var(--bg)', fontSize: 13.5 }}>
               <span>2º Plato ({plato2?.nombre || 'Plato 2'})</span>
-              <span style={{ fontWeight: 700 }}>€{costePlato2.toFixed(2)}</span>
+              <span style={{ fontWeight: 700 }}>{fmtEur(costePlato2)} €</span>
             </div>
 
             <div style={{ display: 'flex', justifyContent: 'space-between', padding: '8px 0', borderBottom: '1px solid var(--bg)', fontSize: 13.5 }}>
               <span>Pan, Bebida y Postre</span>
-              <span style={{ fontWeight: 700 }}>€{parseFloat(costeBebidaPostre || 0).toFixed(2)}</span>
+              <span style={{ fontWeight: 700 }}>{fmtEur(parseFloat(costeBebidaPostre || 0))} €</span>
             </div>
 
             <div style={{ display: 'flex', justifyContent: 'space-between', padding: '12px 0 0 0', fontSize: 15, fontWeight: 900, color: 'var(--text)' }}>
               <span>Coste Total Materia Prima</span>
-              <span style={{ color: 'var(--danger)' }}>€{costeTotalMateriaPrima.toFixed(2)}</span>
+              <span style={{ color: 'var(--danger)' }}>{fmtEur(costeTotalMateriaPrima)} €</span>
             </div>
           </div>
         </div>

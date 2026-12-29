@@ -1034,5 +1034,17 @@ select option {
   border: 1px solid rgba(99, 102, 241, 0.25);
 }
 
-
-
+/* Tabla de líneas del detalle de albarán: sin ancho mínimo. Dentro del
+   iframe del portfolio el ancho útil es menor que el del viewport y los
+   440px fijos la volvían a sacar por la derecha; ahora las columnas se
+   reparten el espacio que haya, el producto puede partirse en dos
+   líneas y los importes no se parten nunca. */
+.tabla-lineas { min-width: 0; }
+.tabla-lineas-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) 0.7fr 0.9fr 0.9fr;
+  column-gap: 8px;
+}
+@media (max-width: 560px) {
+  .tabla-lineas-grid { grid-template-columns: minmax(0, 1.5fr) 0.6fr 0.9fr 0.9fr; font-size: 12.5px !important; }
+}
