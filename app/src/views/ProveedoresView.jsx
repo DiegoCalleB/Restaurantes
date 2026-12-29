@@ -145,7 +145,7 @@ export default function ProveedoresView({ isAdmin, proveedoresData = [], albaran
                 </div>
                 <div>{p.numAlbaranes}</div>
                 <div style={{ fontWeight: 600 }}>{fmtEur(p.importeTotal)} €</div>
-                <div style={{ color: incColor, fontWeight: 800 }}>{p.incidenciasPct}%</div>
+                <div style={{ color: incColor, fontWeight: 800 }}>{p.incidenciasPct} %</div>
                 <div style={{ fontWeight: 700, color: stats && stats.sobreprecioEuros > 0 ? 'var(--danger)' : 'var(--textSoft)' }}>
                   {stats ? `${fmtEur(stats.sobreprecioEuros)} €` : '—'}
                 </div>
@@ -232,7 +232,7 @@ export default function ProveedoresView({ isAdmin, proveedoresData = [], albaran
                 <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 8, padding: '10px 12px', background: 'var(--bg)', borderRadius: 10, textAlign: 'center', fontSize: 11.5 }}>
                   <div>
                     <div style={{ color: 'var(--textSoft)', fontWeight: 600 }}>Incidencias</div>
-                    <div style={{ color: incColor, fontWeight: 800, fontSize: 13, marginTop: 2 }}>{p.incidenciasPct}%</div>
+                    <div style={{ color: incColor, fontWeight: 800, fontSize: 13, marginTop: 2 }}>{p.incidenciasPct} %</div>
                   </div>
                   <div>
                     <div style={{ color: 'var(--textSoft)', fontWeight: 600 }}>€ de más</div>

@@ -3,6 +3,7 @@ import { ChefHat, TrendingUp, TrendingDown, Eye, AlertTriangle, Info, Trash2, Ca
 import EditarEscandalloModal from './EditarEscandalloModal';
 import { evaluarDietaPlato } from '../utils/dietaService';
 import { fiabilidadPlato, textoFiabilidad } from '../utils/fiabilidad';
+import { fmtEur, fmtPct } from '../utils/calculos';
 
 const LISTA_CATEGORIAS = [
   'Entrantes & Raciones',
@@ -45,7 +46,7 @@ export default function PlatosView({ platos = [], setView, setSelectedPlatoId, e
         <div>
           <h2 style={{ fontSize: 26, fontWeight: 900, marginBottom: 4, color: 'var(--text)' }}>Escandallos & Catálogo de Platos</h2>
           <p style={{ color: 'var(--textSoft)', fontSize: 13.5, margin: 0 }}>
-            Gestión visual del menú, imágenes de los platos y rentabilidad en tiempo real
+            Tus platos con su foto, lo que cuestan y lo que dejan de margen
           </p>
         </div>
 
@@ -62,7 +63,7 @@ export default function PlatosView({ platos = [], setView, setSelectedPlatoId, e
                 fontSize: 12.5, fontWeight: 700, cursor: 'pointer', transition: 'all 0.15s'
               }}
             >
-              <LayoutGrid size={15} /> Mosaico / Fotos
+              <LayoutGrid size={15} /> Fotos
             </button>
             <button
               onClick={() => setViewMode('table')}
@@ -74,7 +75,7 @@ export default function PlatosView({ platos = [], setView, setSelectedPlatoId, e
                 fontSize: 12.5, fontWeight: 700, cursor: 'pointer', transition: 'all 0.15s'
               }}
             >
-              <List size={15} /> Vista Lista
+              <List size={15} /> Lista
             </button>
           </div>
 
@@ -87,7 +88,7 @@ export default function PlatosView({ platos = [], setView, setSelectedPlatoId, e
               cursor: 'pointer'
             }}
           >
-            + Importar Carta (IA)
+            + Importar carta
           </button>
 
           <button 
@@ -111,9 +112,9 @@ export default function PlatosView({ platos = [], setView, setSelectedPlatoId, e
             <AlertTriangle size={16} />
           </div>
           <div>
-            <h4 style={{ margin: '0 0 4px 0', color: 'var(--danger)', fontSize: 14.5, fontWeight: 800 }}>Subidas de Precio Detectadas en Ingredientes</h4>
+            <h4 style={{ margin: '0 0 4px 0', color: 'var(--danger)', fontSize: 14.5, fontWeight: 800 }}>Ingredientes que han subido de precio</h4>
             <p style={{ margin: 0, color: 'var(--text)', fontSize: 13, lineHeight: 1.4 }}>
-              Ingredientes clave en <strong>{platosConAlerta.length} plato{platosConAlerta.length !== 1 ? 's' : ''}</strong> han subido de precio. Se sugieren ajustes de PVP en carta para mantener el 70% de margen.
+              Ingredientes clave en <strong>{platosConAlerta.length} plato{platosConAlerta.length !== 1 ? 's' : ''}</strong> han subido de precio. Abajo tienes los PVP sugeridos para mantener el margen del 70 %.
             </p>
           </div>
         </div>
@@ -343,14 +344,14 @@ export default function PlatosView({ platos = [], setView, setSelectedPlatoId, e
                                      </div>
                                    </div>
                                    <div style={{ fontSize: 18, fontWeight: 900, color: '#d97706', whiteSpace: 'nowrap' }}>
-                                     €{(p.precioVenta || p.precio_venta || 0).toFixed(2)}
+                                     {fmtEur((p.precioVenta || p.precio_venta || 0))} €
                                    </div>
                                  </div>
 
                                  {esMargenPeligroso && p.pvpRecomendado > (p.precioVenta || 0) && (
                                    <button
                                      onClick={async () => {
-                                       if (actualizarPvpPlato && window.confirm(`¿Ajustar PVP de '${p.nombre}' a €${p.pvpRecomendado.toFixed(2)}?`)) {
+                                       if (actualizarPvpPlato && window.confirm(`¿Ajustar el PVP de '${p.nombre}' a ${fmtEur(p.pvpRecomendado)} €?`)) {
                                          await actualizarPvpPlato(p.id, p.pvpRecomendado);
                                        }
                                      }}
@@ -362,7 +363,7 @@ export default function PlatosView({ platos = [], setView, setSelectedPlatoId, e
                                        cursor: 'pointer', textAlign: 'center'
                                      }}
                                    >
-                                     💡 Sugerido: €{p.pvpRecomendado.toFixed(2)} (para 70% margen)
+                                     Sugerido: {fmtEur(p.pvpRecomendado)} € (para un 70 % de margen)
                                    </button>
                                  )}
                                </div>
@@ -374,13 +375,13 @@ export default function PlatosView({ platos = [], setView, setSelectedPlatoId, e
                                }}>
                                  <div>
                                    <div style={{ fontSize: 10, fontWeight: 700, color: 'var(--textSoft)', textTransform: 'uppercase' }}>Coste Materia Prima</div>
-                                   <div style={{ fontSize: 13, fontWeight: 700, color: 'var(--text)' }}>€{p.coste.toFixed(2)}</div>
+                                   <div style={{ fontSize: 13, fontWeight: 700, color: 'var(--text)' }}>{fmtEur(p.coste)} €</div>
                                  </div>
                                  <div style={{ textAlign: 'right' }}>
                                    <div style={{ fontSize: 10, fontWeight: 700, color: 'var(--textSoft)', textTransform: 'uppercase' }}>Margen Bruto</div>
                                    <span style={{ color: margenColor, fontSize: 12, fontWeight: 800, display: 'inline-flex', alignItems: 'center', gap: 3 }}>
                                      {esMargenPeligroso ? <TrendingDown size={13}/> : <TrendingUp size={13}/>}
-                                     {p.margenPct.toFixed(1)}%
+                                     {fmtPct(p.margenPct)}
                                    </span>
                                  </div>
                                </div>
@@ -509,11 +510,11 @@ export default function PlatosView({ platos = [], setView, setSelectedPlatoId, e
                                     </label>
                                   </div>
                                 </td>
-                                <td style={{ padding: '14px 14px', fontWeight: 600 }}>€{p.coste.toFixed(2)}</td>
-                                <td style={{ padding: '14px 14px', fontWeight: 800 }}>€{(p.precioVenta || p.precio_venta || 0).toFixed(2)}</td>
+                                <td style={{ padding: '14px 14px', fontWeight: 600 }}>{fmtEur(p.coste)} €</td>
+                                <td style={{ padding: '14px 14px', fontWeight: 800 }}>{fmtEur((p.precioVenta || p.precio_venta || 0))} €</td>
                                 <td style={{ padding: '14px 14px' }}>
                                   <span style={{ color: margenColor, background: margenBg, padding: '4px 8px', borderRadius: 12, fontSize: 11.5, fontWeight: 800 }}>
-                                    {p.margenPct.toFixed(1)}%
+                                    {fmtPct(p.margenPct)}
                                   </span>
                                   <div style={{ marginTop: 6 }}>
                                     {fiabilidadPlato(p).fiable ? (

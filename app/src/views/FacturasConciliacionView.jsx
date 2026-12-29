@@ -3,6 +3,7 @@ import { FileText, Upload, AlertOctagon, CheckCircle2, ShieldAlert, ArrowRight, 
 import { extraerDatosFacturaMensual } from '../geminiService';
 import { ReclamacionModal } from '../components/ReclamacionModal';
 import { mensajeHumanoError } from '../utils/mensajeError';
+import { fmtEur } from '../utils/calculos';
 
 export function FacturasConciliacionView({ albaranes = [], facturasProveedor = [], guardarFacturaProveedor }) {
   const [uploading, setUploading] = useState(false);
@@ -45,13 +46,13 @@ export function FacturasConciliacionView({ albaranes = [], facturasProveedor = [
       const discrepanciasList = [];
       if (tieneDescuadre) {
         discrepanciasList.push(
-          `La factura mensual enviada por ${provNombre} (${impFactura.toFixed(2)}€) no coincide con la suma de los ${albaranesDelProv.length} albaranes validados en cocina (${sumaAlbs.toFixed(2)}€).`
+          `La factura mensual de ${provNombre} (${fmtEur(impFactura)} €) no coincide con la suma de los ${albaranesDelProv.length} albaranes recibidos (${fmtEur(sumaAlbs)} €).`
         );
         discrepanciasList.push(
-          `Diferencia no justificada a reclamar: ${diff > 0 ? '+' : ''}${diff.toFixed(2)}€.`
+          `Diferencia a reclamar: ${diff > 0 ? '+' : ''}${fmtEur(diff)} €.`
         );
         if (albaranesDelProv.length === 0) {
-          discrepanciasList.push(`⚠️ ATENCIÓN: No se encontraron albaranes registrados en el sistema para ${provNombre} en este período.`);
+          discrepanciasList.push(`No hay ningún albarán de ${provNombre} en este período, así que la factura no se ha podido cruzar con nada.`);
         }
       }
 
@@ -83,7 +84,7 @@ export function FacturasConciliacionView({ albaranes = [], facturasProveedor = [
   };
 
   const copiarReclamacion = (factura) => {
-    const texto = `Estimado Departamento de Administración de ${factura.proveedor},\n\nHemos auditado vuestra factura nº ${factura.numeroFactura} (${factura.periodoMes}) recibida por un importe de ${factura.importeFactura.toFixed(2)}€.\n\nAl cruzar los datos contra nuestros albaranes de entrega firmados en cocina (${factura.sumaAlbaranes.toFixed(2)}€), hemos registrado un descuadre de ${factura.diferencia.toFixed(2)}€:\n${factura.desgloseDiscrepancias.map(d => `- ${d}`).join('\n')}\n\nRogamos reviséis el despiece y nos enviéis la factura rectificativa o nota de abono correspondiente por valor de ${factura.diferencia.toFixed(2)}€.\n\nAtentamente,\nDirección de Restaurante.`;
+    const texto = `Estimado Departamento de Administración de ${factura.proveedor},\n\nHemos auditado vuestra factura nº ${factura.numeroFactura} (${factura.periodoMes}) recibida por un importe de ${fmtEur(factura.importeFactura)} €.\n\nAl cruzar los datos contra nuestros albaranes de entrega firmados en cocina (${fmtEur(factura.sumaAlbaranes)} €), hemos registrado un descuadre de ${fmtEur(factura.diferencia)} €:\n${factura.desgloseDiscrepancias.map(d => `- ${d}`).join('\n')}\n\nRogamos reviséis el despiece y nos enviéis la factura rectificativa o nota de abono correspondiente por valor de ${fmtEur(factura.diferencia)} €.\n\nAtentamente,\nDirección de Restaurante.`;
     navigator.clipboard.writeText(texto);
     setCopiado(true);
     setTimeout(() => setCopiado(false), 3000);
@@ -105,9 +106,9 @@ export function FacturasConciliacionView({ albaranes = [], facturasProveedor = [
           <div className="w-60 h-60 rounded-16 bg-accent-soft mx-auto mb-16 flex-center text-accent">
             <Upload size={32} />
           </div>
-          <h3 className="font-extrabold text-lg mb-4 text-primary">Sube o arrastra la Factura Mensual del Proveedor</h3>
+          <h3 className="font-extrabold text-lg mb-4 text-primary">Sube o arrastra la factura mensual del proveedor</h3>
           <p className="text-muted text-sm max-w-md mx-auto">
-            Formatos PDF o Imagen. El lector cruzará los totales contra tus albaranes validados.
+            Formatos PDF o imagen. El lector cruzará los totales contra tus albaranes.
           </p>
         </label>
 
@@ -128,30 +129,30 @@ export function FacturasConciliacionView({ albaranes = [], facturasProveedor = [
               {resultado.proveedor} — {resultado.numeroFactura} ({resultado.periodoMes})
             </span>
             <span className={`badge ${resultado.estado === 'incidencia' ? 'badge-danger' : 'badge-success'} text-md font-bold`}>
-              {resultado.estado === 'incidencia' ? `⚠️ Sobrecoste: +${resultado.diferencia.toFixed(2)}€` : '✓ Conciliada OK'}
+              {resultado.estado === 'incidencia' ? `Sobrecoste: +${fmtEur(resultado.diferencia)} €` : '✓ Conciliada'}
             </span>
           </div>
 
           <div className="grid-3 gap-16 mb-20">
             <div className="bg-surface p-16 rounded-10 shadow-xs">
-              <span className="text-xs text-muted block font-semibold uppercase">Importe Factura Global</span>
-              <span className="font-black text-xl text-primary">{resultado.importeFactura.toFixed(2)}€</span>
+              <span className="text-xs text-muted block font-semibold uppercase">Importe de la factura</span>
+              <span className="font-black text-xl text-primary">{fmtEur(resultado.importeFactura)} €</span>
             </div>
             <div className="bg-surface p-16 rounded-10 shadow-xs">
-              <span className="text-xs text-muted block font-semibold uppercase">Suma Albaranes Validados</span>
-              <span className="font-black text-xl text-success">{resultado.sumaAlbaranes.toFixed(2)}€</span>
+              <span className="text-xs text-muted block font-semibold uppercase">Suma de albaranes</span>
+              <span className="font-black text-xl text-success">{fmtEur(resultado.sumaAlbaranes)} €</span>
             </div>
             <div className="bg-surface p-16 rounded-10 shadow-xs">
-              <span className="text-xs text-muted block font-semibold uppercase">Sobrecoste Detectado</span>
+              <span className="text-xs text-muted block font-semibold uppercase">Sobrecoste detectado</span>
               <span className={`font-black text-xl ${resultado.diferencia > 0 ? 'text-danger' : 'text-primary'}`}>
-                {resultado.diferencia > 0 ? `+${resultado.diferencia.toFixed(2)}€` : '0.00€'}
+                {resultado.diferencia > 0 ? `+${fmtEur(resultado.diferencia)} €` : '0,00 €'}
               </span>
             </div>
           </div>
 
           {resultado.desgloseDiscrepancias.length > 0 && (
             <div className="bg-surface p-16 rounded-10 mb-16 border-l-4 border-danger">
-              <h4 className="font-bold text-sm text-danger mb-8">Discrepancias detectadas por la IA:</h4>
+              <h4 className="font-bold text-sm text-danger mb-8">Lo que no cuadra:</h4>
               <ul className="list-disc pl-20 space-y-4 text-sm text-primary font-medium">
                 {resultado.desgloseDiscrepancias.map((d, i) => (
                   <li key={i}>{d}</li>
@@ -183,9 +184,9 @@ export function FacturasConciliacionView({ albaranes = [], facturasProveedor = [
         <div className="p-16 bg-surface border-b flex-between flex-wrap gap-10">
           <h2 className="title-md flex-center gap-8">
             <FileText className="text-accent" size={20} />
-            <span>Histórico de Facturas Auditeadas</span>
+            <span>Histórico de facturas auditadas</span>
           </h2>
-          <span className="badge badge-accent font-bold">{listFacturas.length} Facturas Registradas</span>
+          <span className="badge badge-accent font-bold">{listFacturas.length} facturas registradas</span>
         </div>
 
         {listFacturas.length === 0 ? (
@@ -204,8 +205,8 @@ export function FacturasConciliacionView({ albaranes = [], facturasProveedor = [
               <th>Proveedor</th>
               <th>Nº Factura</th>
               <th>Período</th>
-              <th>Importe Factura</th>
-              <th>Suma Albaranes</th>
+              <th>Importe factura</th>
+              <th>Suma albaranes</th>
               <th>Descuadre</th>
               <th>Estado</th>
               <th>Acción</th>
@@ -219,10 +220,10 @@ export function FacturasConciliacionView({ albaranes = [], facturasProveedor = [
                   <td className="font-bold">{f.proveedor}</td>
                   <td>{f.numeroFactura}</td>
                   <td className="text-muted">{f.periodoMes}</td>
-                  <td className="font-bold">{f.importeFactura.toFixed(2)}€</td>
-                  <td className="text-success font-semibold">{f.sumaAlbaranes.toFixed(2)}€</td>
+                  <td className="font-bold">{fmtEur(f.importeFactura)} €</td>
+                  <td className="text-success font-semibold">{fmtEur(f.sumaAlbaranes)} €</td>
                   <td className={`font-black ${tieneInc ? 'text-danger' : 'text-muted'}`}>
-                    {f.diferencia > 0 ? `+${f.diferencia.toFixed(2)}€` : '0.00€'}
+                    {f.diferencia > 0 ? `+${fmtEur(f.diferencia)} €` : '0,00 €'}
                   </td>
                   <td>
                     {tieneInc ? (

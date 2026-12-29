@@ -4,6 +4,7 @@ import { extraerDatosAlbaran } from '../geminiService';
 import { subirArchivoBucket, guardarAlbaranExtraido } from '../supabaseClient';
 import { mensajeHumanoError } from '../utils/mensajeError';
 import { compressAndRotateImage } from '../utils/imagenCompressor';
+import { fmtEur } from '../utils/calculos';
 
 export default function SubirView({ setView, setSelectedId }) {
   // Estado: un array de objetos con la info de cada archivo
@@ -184,7 +185,7 @@ export default function SubirView({ setView, setSelectedId }) {
         <Camera size={26} />
         <div>
           <div style={{ fontSize: 16, fontWeight: 900, letterSpacing: '-0.3px' }}>📸 Sacar Foto al Albarán con la Cámara</div>
-          <div style={{ fontSize: 11.5, opacity: 0.9, fontWeight: 600, marginTop: 1 }}>Compresión instantánea + Lectura por IA Gemini</div>
+          <div style={{ fontSize: 11.5, opacity: 0.9, fontWeight: 600, marginTop: 1 }}>La foto se lee sola: proveedor, líneas e importes</div>
         </div>
       </div>
 
@@ -312,8 +313,8 @@ export default function SubirView({ setView, setSelectedId }) {
                       {u.status === 'idle' && 'En cola...'}
                       {u.status === 'waiting_rate_limit' && 'Pausado 12s (Evitando límite de IA)...'}
                       {u.status === 'uploading' && 'Subiendo foto optimizada a Supabase...'}
-                      {u.status === 'processing' && 'Extrayendo albarán con Gemini IA...'}
-                      {u.status === 'done' && `Guardado: ${u.data?.proveedor} - €${u.data?.importeTotal}`}
+                      {u.status === 'processing' && 'Leyendo el albarán…'}
+                      {u.status === 'done' && `Guardado: ${u.data?.proveedor} · ${fmtEur(u.data?.importeTotal)} €`}
                       {u.status === 'error' && u.errorMsg}
                     </div>
                   </div>

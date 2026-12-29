@@ -1,6 +1,7 @@
 import React, { useMemo } from 'react';
 import { AlertTriangle, ArrowRight, BellRing, CalendarClock, CheckCircle2, Copy, MessageCircle, PiggyBank, ShieldAlert, TrendingDown } from 'lucide-react';
 import { calcularAvisos, fmtCantidad, fmtEur, textoReclamacion, textoResumen, urlWhatsApp, UMBRAL_MARGEN_MINIMO } from '../utils/avisos';
+import { fmtPct } from '../utils/calculos';
 
 // Avisos (Fase 4 del PLAN-PERFECTO, en su versión honesta de hoy):
 // la app todavía no puede mandar WhatsApp sola — no hay WhatsApp
@@ -104,7 +105,7 @@ export default function AvisosView({ albaranesData = [], platosData = [], setVie
                 </div>
                 <div style={{ fontSize: 13.5, lineHeight: 1.55, color: 'var(--textSoft)', marginTop: 10 }}>
                   Pagaste <strong style={{ color: 'var(--text)' }}>{fmtEur(s.precioUnit)} €</strong> y la media de ese producto
-                  en tus compras es {fmtEur(s.media)} €. Con {s.cantidad} unidades/kilos, salen los {fmtEur(s.sobrecoste)} € de arriba.
+                  en tus compras es {fmtEur(s.media)} €. Con {fmtCantidad(s.cantidad)} unidades/kilos, salen los {fmtEur(s.sobrecoste)} € de arriba.
                 </div>
                 <div style={{ display: 'flex', gap: 10, marginTop: 14, flexWrap: 'wrap' }}>
                   <button type="button" style={botonWhatsApp} onClick={() => abrirWhatsApp(textoReclamacion(s))}>
@@ -274,13 +275,13 @@ export default function AvisosView({ albaranesData = [], platosData = [], setVie
                     </div>
                   </div>
                   <div style={{ textAlign: 'right', flexShrink: 0 }}>
-                    <div style={{ fontSize: 20, fontWeight: 900, color: 'var(--danger)' }}>{p.margenPct.toFixed(1)} %</div>
+                    <div style={{ fontSize: 20, fontWeight: 900, color: 'var(--danger)' }}>{fmtPct(p.margenPct)}</div>
                     <div style={{ fontSize: 11.5, fontWeight: 700, color: 'var(--textSoft)' }}>MARGEN (MÍNIMO {UMBRAL_MARGEN_MINIMO} %)</div>
                   </div>
                 </div>
                 <div style={{ fontSize: 13.5, lineHeight: 1.55, color: 'var(--textSoft)', marginTop: 10 }}>
                   Se vende a {fmtEur(p.pvp)} € y cuesta {fmtEur(p.coste)} € hacerlo: el coste de ingredientes
-                  es el {p.foodCostPct.toFixed(1)} % del precio. O sube el precio, o se ajusta la receta, o ese plato trabaja para poco.
+                  es el {fmtPct(p.foodCostPct)} del precio. O sube el precio, o se ajusta la receta, o ese plato trabaja para poco.
                 </div>
                 <div style={{ display: 'flex', gap: 10, marginTop: 14, flexWrap: 'wrap' }}>
                   <button

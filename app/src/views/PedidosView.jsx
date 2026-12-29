@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { ShoppingCart, Send, AlertTriangle, CheckCircle, Package, RefreshCw, Check } from 'lucide-react';
+import { fmtEur } from '../utils/calculos';
 
 export function PedidosView({ ingredientesBase = [], proveedores = [], actualizarStockIngrediente }) {
   const [editingId, setEditingId] = useState(null);
@@ -104,7 +105,7 @@ export function PedidosView({ ingredientesBase = [], proveedores = [], actualiza
                         </div>
                         <div className="text-right">
                           <span className="font-bold text-accent">+{it.cantidadSugerida} {it.unidad_medida}</span>
-                          <span className="text-xs text-muted block">≈ {(it.cantidadSugerida * (it.precio_estimado || 0)).toFixed(2)}€</span>
+                          <span className="text-xs text-muted block">≈ {fmtEur(it.cantidadSugerida * (it.precio_estimado || 0))} €</span>
                         </div>
                       </div>
                     ))}
@@ -114,7 +115,7 @@ export function PedidosView({ ingredientesBase = [], proveedores = [], actualiza
                 <div>
                   <div className="flex-between text-sm mb-14 font-semibold">
                     <span className="text-muted">Importe Estimado:</span>
-                    <span className="text-lg font-black text-primary">≈ {totalEstimado.toFixed(2)}€</span>
+                    <span className="text-lg font-black text-primary">≈ {fmtEur(totalEstimado)} €</span>
                   </div>
 
                   <button
@@ -136,7 +137,7 @@ export function PedidosView({ ingredientesBase = [], proveedores = [], actualiza
         <div className="p-16 bg-surface border-b flex-between flex-wrap gap-10">
           <h2 className="title-md flex-center gap-8">
             <RefreshCw className="text-accent" size={20} />
-            <span>Control de Par Stock por Ingrediente</span>
+            <span>Ingredientes y su stock mínimo</span>
           </h2>
           <span className="text-xs text-muted font-semibold">{catalog.length} Artículos en Catálogo</span>
         </div>
@@ -148,7 +149,7 @@ export function PedidosView({ ingredientesBase = [], proveedores = [], actualiza
               <th>Ingrediente Base</th>
               <th>Unidad</th>
               <th>Stock Actual</th>
-              <th>Stock Mínimo (Par Stock)</th>
+              <th>Stock mínimo</th>
               <th>Estado</th>
               <th>Acción</th>
             </tr>

@@ -188,7 +188,7 @@ export default function SubirCartaView({ setView, selectedRestauranteId, onUploa
                     <div style={{ fontSize: 13.5, fontWeight: 700, color: u.status === 'error' ? 'var(--danger)' : 'inherit' }}>{u.name}</div>
                     <div style={{ fontSize: 11.5, color: 'var(--textSoft)', fontWeight: 600 }}>
                       {u.status === 'idle' && 'En cola...'}
-                      {u.status === 'processing' && 'Analizando carta con Gemini e infiriendo ingredientes...'}
+                      {u.status === 'processing' && 'Leyendo la carta y sacando los platos…'}
                       {u.status === 'saving' && 'Guardando platos en base de datos...'}
                       {u.status === 'done' && `¡Listo! ${u.data?.platosNuevos || 0} platos nuevos añadidos.`}
                       {u.status === 'error' && u.errorMsg}

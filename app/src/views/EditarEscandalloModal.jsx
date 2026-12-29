@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { X, Sparkles, Plus, Trash2, Clock, Scale, Save, Loader2, Wand2 } from 'lucide-react';
 import { parsearRecetaConIA } from '../geminiService';
+import { fmtEur } from '../utils/calculos';
 
 const LISTA_CATEGORIAS = [
   'Entrantes & Raciones',
@@ -87,7 +88,7 @@ export default function EditarEscandalloModal({ plato, ingredientesBase = [], is
       setTextoIa('');
     } catch (err) {
       console.error("Error al parsear receta con IA:", err);
-      alert("No se pudo procesar la receta con IA. Revisa que el texto sea claro.");
+      alert("No se ha podido leer la receta. Revisa que el texto sea claro y prueba otra vez.");
     } finally {
       setLoadingIa(false);
     }
@@ -215,7 +216,7 @@ export default function EditarEscandalloModal({ plato, ingredientesBase = [], is
             }}
           >
             <Wand2 size={16} />
-            <span>{showIaSection ? 'Cerrar Asistente IA' : '✨ Subir Receta en Texto con IA (Autorellenar)'}</span>
+            <span>{showIaSection ? 'Cerrar el asistente' : 'Pegar la receta en texto y rellenarla sola'}</span>
           </button>
 
           {showIaSection && (
@@ -250,7 +251,7 @@ export default function EditarEscandalloModal({ plato, ingredientesBase = [], is
                 }}
               >
                 {loadingIa ? <Loader2 size={14} style={{ animation: 'spin 1s linear infinite' }} /> : <Sparkles size={14} />}
-                {loadingIa ? 'Parseando Receta con Gemini...' : 'Procesar Receta con IA'}
+                {loadingIa ? 'Leyendo la receta…' : 'Rellenar desde el texto'}
               </button>
             </div>
           )}
@@ -400,7 +401,7 @@ export default function EditarEscandalloModal({ plato, ingredientesBase = [], is
                     </td>
 
                     <td style={{ padding: '8px 14px', textAlign: 'right', fontWeight: 800, color: '#d97706' }}>
-                      €{(linea.coste || 0).toFixed(2)}
+                      {fmtEur(linea.coste || 0)} €
                     </td>
 
                     <td style={{ padding: '8px 14px', textAlign: 'center' }}>
@@ -420,7 +421,7 @@ export default function EditarEscandalloModal({ plato, ingredientesBase = [], is
 
             {lineas.length === 0 && (
               <div style={{ padding: 20, textAlign: 'center', fontSize: 13, color: 'var(--textSoft)' }}>
-                No hay ingredientes agregados a la receta aún. Pulsa en "+ Añadir Ingrediente" o usa el asistente IA.
+                Todavía no hay ingredientes en la receta. Pulsa en «+ Añadir ingrediente» o pega el texto de la receta en el asistente.
               </div>
             )}
           </div>
