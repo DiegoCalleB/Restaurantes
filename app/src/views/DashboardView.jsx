@@ -544,8 +544,8 @@ export default function DashboardView({
             </div>
           </div>
 
-          {/* Pedido Sugerido, Caza-Trampas y Carta QR son módulos de la
-              vista completa: en la básica no se pintan estas tarjetas. */}
+          {/* Pedidos sugeridos, Conciliación de facturas y Carta QR son
+              módulos de la vista completa: en la básica no se pintan. */}
           {!esBasica && (<>
           <div
             onClick={() => setView('pedidos')}
@@ -569,8 +569,8 @@ export default function DashboardView({
               <Package size={20} />
             </div>
             <div>
-              <div style={{ fontSize: 13.5, fontWeight: 700 }}>Pedido Sugerido</div>
-              <div style={{ fontSize: 11, color: 'var(--textSoft)' }}>1-Click vía WhatsApp</div>
+              <div style={{ fontSize: 13.5, fontWeight: 700 }}>Pedidos sugeridos</div>
+              <div style={{ fontSize: 11, color: 'var(--textSoft)' }}>Listo para pedir por WhatsApp</div>
             </div>
           </div>
 
@@ -596,7 +596,7 @@ export default function DashboardView({
               <FileText size={20} />
             </div>
             <div>
-              <div style={{ fontSize: 13.5, fontWeight: 700 }}>Caza-Trampas</div>
+              <div style={{ fontSize: 13.5, fontWeight: 700 }}>Conciliación de facturas</div>
               <div style={{ fontSize: 11, color: 'var(--textSoft)' }}>Conciliar facturas al mes</div>
             </div>
           </div>

@@ -256,7 +256,7 @@ export default function AyudaView({ setView, vistaDemo }) {
         </div>
         <div style={{ ...texto, display: 'flex', flexDirection: 'column', gap: 8 }}>
           <span><strong style={{ color: 'var(--text)' }}>Carta Digital &amp; QR:</strong> genera el QR de tu carta para las mesas y te deja ver cómo la verán los clientes.</span>
-          <span><strong style={{ color: 'var(--text)' }}>Carta de Alérgenos UE:</strong> las fichas de alérgenos de tus platos, como pide el Reglamento UE 1169/2011.</span>
+          <span><strong style={{ color: 'var(--text)' }}>Alérgenos:</strong> las fichas de alérgenos de tus platos, como pide el Reglamento UE 1169/2011.</span>
           <span><strong style={{ color: 'var(--text)' }}>Pedidos sugeridos:</strong> lo que está a punto de acabarse según el stock mínimo de cada ingrediente, listo para pedir por WhatsApp.</span>
           <span><strong style={{ color: 'var(--text)' }}>Conciliación de facturas:</strong> cruza la factura mensual del proveedor con los albaranes recibidos, por si te cobran algo que no entró.</span>
           <span><strong style={{ color: 'var(--text)' }}>ChefBot:</strong> un asistente de chat —botón flotante en el ordenador, pestaña central en el móvil— al que le preguntas por tus datos.</span>
