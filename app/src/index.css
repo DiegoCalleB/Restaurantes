@@ -13,7 +13,11 @@
   --text: #F8FAFC;
   --textSoft: #94A3B8;
   --sidebar: #060911;
-  --sidebarSoft: #64748B;
+  /* #94A3B8 y no #64748B: sobre el fondo casi negro de la barra, el gris
+     viejo daba 4,18:1 y el texto pequeño (lema de la marca, etiquetas de
+     sección, navegación inactiva y navegación móvil) no llegaba al mínimo
+     de contraste legible de 4,5:1. Con #94A3B8 queda en 7,76:1. */
+  --sidebarSoft: #94A3B8;
   
   --accent: #F59E0B;
   --accentDeep: #D97706;

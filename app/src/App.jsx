@@ -316,6 +316,7 @@ function App() {
         platos={activePlatos}
         selectedRestauranteId={selectedRestauranteId}
         loading={loading}
+        error={!!errorMsg}
       />
     );
   }
