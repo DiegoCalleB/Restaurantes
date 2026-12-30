@@ -867,9 +867,13 @@ select option {
   z-index: 1800;
   align-items: flex-end;
   justify-content: space-around;
-  gap: 2px;
+  gap: 4px;
+  /* Sin esto, Chrome en Android infla el texto de la barra (font boosting)
+     y las etiquetas largas llegan a tocarse o solaparse en pantallas estrechas. */
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
   background: var(--sidebar);
-  padding: 8px 6px calc(8px + env(safe-area-inset-bottom));
+  padding: 8px 4px calc(8px + env(safe-area-inset-bottom));
   border-top-left-radius: 22px;
   border-top-right-radius: 22px;
   box-shadow: 0 -8px 24px rgba(0, 0, 0, 0.18);
@@ -890,10 +894,25 @@ select option {
   color: var(--sidebarSoft);
   font-size: 10.5px;
   font-weight: 700;
-  letter-spacing: 0.01em;
+  letter-spacing: 0;
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
   transition: color 0.15s ease;
+}
+
+/* La etiqueta nunca parte en dos líneas ni se sale de su botón:
+   si el texto crece (letra grande del sistema), manda el ajuste de abajo. */
+.mobile-nav-item > span:last-child {
+  white-space: nowrap;
+  max-width: 100%;
+}
+
+/* En pantallas estrechas la etiqueta baja medio punto para que
+   «Escandallos» y «Proveedores» respiren sin tocarse. */
+@media (max-width: 400px) {
+  .mobile-nav-item {
+    font-size: 10px;
+  }
 }
 
 .mobile-nav-item .mobile-nav-icon-wrap {
