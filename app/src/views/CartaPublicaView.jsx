@@ -32,7 +32,7 @@ function getAlergenoConfig(alName) {
   return { icon: '🍽️', label: alName, color: '#d1d5db', bg: 'rgba(255,255,255,0.08)', border: 'rgba(255,255,255,0.15)' };
 }
 
-export default function CartaPublicaView({ restaurantes = [], platos = [], selectedRestauranteId = null, onVolverAlPanel, loading = false }) {
+export default function CartaPublicaView({ restaurantes = [], platos = [], selectedRestauranteId = null, onVolverAlPanel, loading = false, error = false }) {
   const [activeCategory, setActiveCategory] = useState('Todos');
   const [searchTerm, setSearchTerm] = useState('');
   const [filterAlergeno, setFilterAlergeno] = useState('Todos');
@@ -41,7 +41,9 @@ export default function CartaPublicaView({ restaurantes = [], platos = [], selec
 
   // Determinar el restaurante activo
   const restauranteActivo = useMemo(() => {
-    if (!restaurantes.length) return { nombre: 'Silvestre Vinos & Comidas', direccion: 'Calle del Pez, 14, Madrid', telefono: '+34 912 345 678' };
+    // Sin datos cargados, solo el nombre de la casa: nada de dirección ni
+    // teléfono inventados en la cara pública (esto lo lee el comensal).
+    if (!restaurantes.length) return { nombre: 'Silvestre' };
     return restaurantes.find(r => r.id === selectedRestauranteId) || restaurantes[0];
   }, [restaurantes, selectedRestauranteId]);
 
@@ -302,7 +304,38 @@ export default function CartaPublicaView({ restaurantes = [], platos = [], selec
 
       {/* LISTADO DE PLATOS */}
       <main style={{ maxWidth: 640, margin: '0 auto', padding: '10px 16px' }}>
-        {loading && platosFiltrados.length === 0 ? (
+        {error && !loading && platosFiltrados.length === 0 ? (
+          <div style={{
+            textAlign: 'center',
+            padding: '40px 20px',
+            background: 'rgba(255,255,255,0.02)',
+            borderRadius: 16,
+            border: '1px solid rgba(255,255,255,0.05)',
+            marginTop: 20
+          }}>
+            <AlertTriangle size={36} style={{ color: '#fbbf24', opacity: 0.85, marginBottom: 10 }} />
+            <div style={{ fontSize: 16, fontWeight: 700 }}>No hemos podido cargar la carta</div>
+            <div style={{ fontSize: 13, color: '#8b949e', marginTop: 4 }}>
+              Puede que no tengas conexión ahora mismo. Inténtalo de nuevo en unos segundos.
+            </div>
+            <button
+              onClick={() => window.location.reload()}
+              style={{
+                marginTop: 16,
+                padding: '10px 22px',
+                borderRadius: 12,
+                background: 'linear-gradient(135deg, #d97706, #b45309)',
+                border: 'none',
+                color: '#fff',
+                fontWeight: 800,
+                fontSize: 14,
+                cursor: 'pointer'
+              }}
+            >
+              Reintentar
+            </button>
+          </div>
+        ) : loading && platosFiltrados.length === 0 ? (
           <div style={{
             textAlign: 'center',
             padding: '40px 20px',
@@ -368,17 +401,19 @@ export default function CartaPublicaView({ restaurantes = [], platos = [], selec
                 >
                   <div style={{ flex: 1 }}>
                     <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 4, flexWrap: 'wrap' }}>
-                      <span style={{
-                        fontSize: 10,
-                        fontWeight: 800,
-                        textTransform: 'uppercase',
-                        padding: '2px 8px',
-                        borderRadius: 6,
-                        background: 'rgba(217, 119, 6, 0.15)',
-                        color: '#fbbf24'
-                      }}>
-                        {plato.categoria || 'Principal'}
-                      </span>
+                      {plato.categoria && (
+                        <span style={{
+                          fontSize: 10,
+                          fontWeight: 800,
+                          textTransform: 'uppercase',
+                          padding: '2px 8px',
+                          borderRadius: 6,
+                          background: 'rgba(217, 119, 6, 0.15)',
+                          color: '#fbbf24'
+                        }}>
+                          {plato.categoria}
+                        </span>
+                      )}
                       <span style={{
                         fontSize: 10.5,
                         fontWeight: 700,
@@ -509,7 +544,7 @@ export default function CartaPublicaView({ restaurantes = [], platos = [], selec
         </div>
         <div>Si padece alguna alergia o intolerancia, consulte con nuestro personal de sala.</div>
         <div style={{ marginTop: 12, opacity: 0.5, fontSize: 10 }}>
-          Powered by Restaurantes AIron Labs
+          Silvestre · Cocina de temporada
         </div>
       </footer>
 
@@ -559,9 +594,11 @@ export default function CartaPublicaView({ restaurantes = [], platos = [], selec
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
               <div>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 4 }}>
-                  <span style={{ fontSize: 11, fontWeight: 800, textTransform: 'uppercase', color: '#fbbf24' }}>
-                    {selectedPlato.categoria || 'Plato'}
-                  </span>
+                  {selectedPlato.categoria && (
+                    <span style={{ fontSize: 11, fontWeight: 800, textTransform: 'uppercase', color: '#fbbf24' }}>
+                      {selectedPlato.categoria}
+                    </span>
+                  )}
                   <span style={{ fontSize: 11, fontWeight: 700, padding: '2px 8px', borderRadius: 6, background: 'rgba(255,255,255,0.08)', color: '#8b949e' }}>
                     ⏱️ Prep: {selectedPlato.tiempo_preparacion || selectedPlato.tiempoPreparacion || 15} min
                   </span>
@@ -602,7 +639,7 @@ export default function CartaPublicaView({ restaurantes = [], platos = [], selec
                 </div>
               ) : (
                 <div style={{ fontSize: 13, color: '#3fb950', fontWeight: 600, display: 'flex', alignItems: 'center', gap: 6 }}>
-                  <ShieldCheck size={16} /> Libre de alérgenos principales catalogados
+                  <ShieldCheck size={16} /> Sin alérgenos registrados en la ficha de este plato
                 </div>
               )}
             </div>
