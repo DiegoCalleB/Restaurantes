@@ -30,3 +30,7 @@ Lecciones que quedan:
 
 - **Verificar renderizando, no solo compilando:** un build en verde no caza un TDZ de render. Tras cada PR, abrir la app (básica y completa) con datos reales antes de darla por buena.
 - **El despliegue de Railway no siempre dispara solo:** tras mergear la PR #16, el webhook no creó despliegue y los despliegues manuales siguieron construyendo el commit anterior (9fbccda) durante un rato. Si producción no cambia de paquete tras un merge, comprobar el `commitHash` del último despliegue antes de tocar código.
+
+## 4. Proyecto de Google Cloud suspendido (2026-12-30)
+
+Desde la noche del 29 al 30 dic el proyecto de Google Cloud de Restaurantes está suspendido. La clave que la app usa en producción responde **401 UNAUTHENTICATED** («The bound service account is deleted or disabled»), verificado contra el endpoint de modelos el 2026-12-30: el lector de albaranes (y el resto de funciones con Gemini) no puede leer nada mientras dure la suspensión. La apelación está preparada y pendiente de que la pegue Diego como propietario del proyecto. La app NO se ha tocado para decir «no funciona»: los textos de la Ayuda quedan como están para que sean verdad otra vez en cuanto el proyecto vuelva, y el error que ve el usuario al fallar una lectura es el humano de siempre («no ha podido leer el albarán esta vez… inténtalo de nuevo»), que no promete causas. El guion de demo (fuera del repo) anota la pausa del momento de subir un albarán en directo.
