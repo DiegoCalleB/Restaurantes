@@ -9,18 +9,19 @@ export function mensajeHumanoError(error, contexto = 'lector') {
   // elija un restaurante antes de subir la carta): se dejan tal cual.
   if (texto.includes('selecciona un restaurante')) return crudo;
 
-  // Fallos del lector automático (Gemini): desde el 2026-12-27 la
-  // clave del despliegue es válida y el lector funciona, así que un
-  // fallo aquí es un fallo de lectura de ese archivo concreto (o un
-  // problema puntual del servicio), no una función «sin activar».
-  // El mensaje lo dice así: no se ha leído, no se ha guardado nada y
-  // se puede reintentar, sin códigos ni tecnicismos.
+  // Fallos del lector automático (Gemini): tanto si falla la lectura de
+  // ese archivo concreto como si el servicio rechaza la petición (clave,
+  // permisos o cuenta de servicio), el mensaje para el usuario es el
+  // mismo: no se ha leído, no se ha guardado nada y se puede reintentar,
+  // sin códigos ni tecnicismos y sin prometer una causa.
   if (
     texto.includes('api_key') ||
     texto.includes('api key') ||
     texto.includes('gemini') ||
     texto.includes('api_key_invalid') ||
     texto.includes('permission_denied') ||
+    texto.includes('unauthenticated') ||
+    texto.includes('service account') ||
     texto.includes('invalid api') ||
     texto.includes('.env')
   ) {

@@ -34,6 +34,14 @@ mirar antes de tocar nada.
   ambiguos (el huevo a 0,19 €, los tres cortes de ternera…).
 - `marginAlerts.test.js` — `src/utils/marginAlerts.js`: el análisis
   de margen que trabaja con precio_estimado (Simulador).
+- `duplicados.test.js` — `src/utils/avisos.js`: el detector de
+  posibles albaranes duplicados (la pareja real de La Marea).
+- `cierreCaja.test.js` — `src/utils/cierreCaja.js`: la tarjeta
+  «Cierre de caja de hoy» del Panel (food cost medio de los platos
+  con escandallo, con el 28 % objetivo cuando no hay ninguno).
+- `mensajeError.test.js` — `src/utils/mensajeError.js`: que ningún
+  error técnico (clave, permisos, 401, red) llegue a la pantalla:
+  todo sale en español llano y sin prometer una causa.
 
 ## Hallazgo anotado
 
